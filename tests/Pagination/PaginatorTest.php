@@ -299,4 +299,36 @@ class PaginatorTest extends TestCase
         $this->assertCount(1, $projects->paginate('getProjects', ['team' => '3'])->toArray());
         $this->assertSame(['limit' => '100', 'team' => '3'], $mock->query(0));
     }
+
+    public function testResumingAfterABreakMidPageStartsAtTheNextPage(): void
+    {
+        $calls = [];
+        $endpoint = self::fakeEndpoint(10, $calls);
+        $first = new Paginator($endpoint, ['limit' => 4]);
+
+        foreach ($first as $index => $item) {
+            if ($index === 1) {
+                break;
+            }
+        }
+
+        $resumed = new Paginator($endpoint, ['limit' => 4, 'offset' => $first->getNextOffset()]);
+        $gids = array_column($resumed->toArray(), 'gid');
+
+        $this->assertSame(['4', '5', '6', '7', '8', '9'], $gids, 'items 2 and 3 of the first page are skipped');
+    }
+
+    public function testResumingFromAPageBoundaryLosesNothing(): void
+    {
+        $calls = [];
+        $endpoint = self::fakeEndpoint(10, $calls);
+        $first = new Paginator($endpoint, ['limit' => 4]);
+
+        foreach ($first->pages() as $page) {
+            break;
+        }
+
+        $resumed = new Paginator($endpoint, ['limit' => 4, 'offset' => $first->getNextOffset()]);
+        $this->assertSame('4', $resumed->toArray()[0]['gid']);
+    }
 }

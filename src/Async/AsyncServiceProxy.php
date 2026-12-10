@@ -33,8 +33,11 @@ use ReflectionMethod;
  * $promise = $client->tasks()->async()->call('getTask', '123', ['opt_fields' => 'name']);
  * ```
  *
- * Argument validation still runs synchronously, so a ValidationException is thrown at call time rather than
- * through the promise. API failures reject the promise with ApiException or RateLimitException.
+ * The service method's own code runs at call time, against a recorder, to capture the request it would make; only
+ * sending it is deferred. So argument validation still runs synchronously (a ValidationException is thrown at call
+ * time rather than through the promise), and so does any other work the method does before its request: for
+ * example uploadAttachment() opens the file at call time, and that handle stays open until the promise is settled -
+ * or indefinitely if it never is. API failures reject the promise with ApiException or RateLimitException.
  *
  * Only methods that make exactly one HTTP request can be proxied; helpers such as
  * WebhooksApiService::verifyWebhookRequest() make none and throw a LogicException.

@@ -182,4 +182,21 @@ class AsyncServiceProxyTest extends TestCase
         $this->assertSame(['gid' => '2'], $tasks->getTask('2'));
         $this->assertCount(2, $mock->history);
     }
+
+    public function testTheMethodBodyRunsAtCallTime(): void
+    {
+        $mock = new MockAsana([MockAsana::json(200, ['data' => ['gid' => '3']])]);
+        $attachments = new AttachmentApiService($mock->client);
+        $path = tempnam(sys_get_temp_dir(), 'asana');
+        file_put_contents($path, 'opened at call time');
+
+        $promise = $attachments->async()->call('uploadAttachment', '1', $path);
+        unlink($path);
+        $this->assertSame('pending', $promise->getState(), 'nothing is sent before the promise is waited on');
+
+        $promise->wait();
+        $sent = $mock->history;
+        $this->assertCount(1, $sent);
+        $this->assertStringContainsString('opened at call time', (string) $sent[0]['request']->getBody());
+    }
 }

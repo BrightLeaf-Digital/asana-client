@@ -30,7 +30,12 @@ use UnexpectedValueException;
  * ```
  *
  * Each foreach starts again from the first page. To resume a walk later, store {@see self::getNextOffset()} and
- * pass it back as the `offset` option.
+ * pass it back as the `offset` option. Offsets mark page boundaries, so resuming starts at the page after the last
+ * one fetched: after a `break` in the middle of a page, the rest of that page is not returned again. Stop at a page
+ * boundary (iterate {@see self::pages()}) when you need to resume exactly.
+ *
+ * getNextOffset() and getPagesFetched() describe the most recent walk of this instance; iterating the same
+ * Paginator twice at once (nested or interleaved foreach) makes them describe whichever walk fetched last.
  *
  * @implements IteratorAggregate<int, array>
  */
@@ -200,7 +205,9 @@ final class Paginator implements IteratorAggregate
     /**
      * The offset of the page after the last one fetched, or null when the walk reached the end.
      *
-     * After stopping early (break, maxItems), pass it as the `offset` option to carry on from there.
+     * After stopping early (break, maxItems), pass it as the `offset` option to carry on from there. It points at a
+     * page boundary: items left unread in the current page after a `break` are not returned by the resumed walk.
+     * Shared by every walk of this instance.
      */
     public function getNextOffset(): ?string
     {
@@ -208,7 +215,7 @@ final class Paginator implements IteratorAggregate
     }
 
     /**
-     * Number of pages requested by the most recent walk.
+     * Number of pages requested by the most recent walk of this instance.
      */
     public function getPagesFetched(): int
     {

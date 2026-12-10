@@ -523,6 +523,9 @@ foreach ($client->users()->paginate('getUsers', [$workspaceGid])->pages() as $pa
 
 The page size defaults to 100; pass `limit` in the options to change it. Each `foreach` starts again from the first
 page. After stopping early, `getNextOffset()` gives the offset to pass back as the `offset` option to carry on later.
+Offsets mark page boundaries, so after a `break` part-way through a page the rest of that page is skipped on resume;
+iterate `pages()` when you need to resume exactly. `getNextOffset()` and `getPagesFetched()` describe the latest walk
+of that `Paginator` instance, so don't rely on them while iterating one instance twice at once.
 For a custom endpoint, build a `BrightleafDigital\Pagination\Paginator` directly from any callable that takes the
 options and returns the full response body. Only Asana collections (a list under `data`, with `next_page`) can be
 paginated; any other response, such as a single resource or the SCIM lists (which page with `startIndex`/`count`),
@@ -577,8 +580,9 @@ echo $results['task']['name'];
 $promise = $client->tasks()->async()->call('getTask', $taskGid);
 ```
 
-Validation errors are thrown immediately; API errors reject the promise with `ApiException` or
-`RateLimitException`. Retries happen inside the promise chain without blocking other requests. To cap concurrency,
+The service method's own code runs when you call it, and only the HTTP request is deferred. So validation errors are
+thrown immediately, and file-based uploads open their file at call time and keep it open until the promise settles:
+wait on every promise you create. API errors reject the promise with `ApiException` or `RateLimitException`. Retries happen inside the promise chain without blocking other requests. To cap concurrency,
 use `GuzzleHttp\Promise\Each::ofLimit()`. The underlying `requestAsync()` is available on `AsanaApiClient` through
 `AsyncHttpClientInterface`.
 
