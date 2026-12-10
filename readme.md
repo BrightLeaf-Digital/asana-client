@@ -629,6 +629,7 @@ More examples are available in the `examples` folder, including:
 - OAuth flow without additional security measures
 - Using Personal Access Tokens
 - Basic API usage examples
+- Pagination, batch, asynchronous and model helpers (`examples/helpers.php`)
 - All examples can be run directly in a browser
 
 ## Documentation Gaps
