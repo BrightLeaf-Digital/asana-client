@@ -3,6 +3,7 @@
 namespace BrightleafDigital\Exceptions;
 
 use BrightleafDigital\Batch\BatchActionResult;
+use Throwable;
 
 /**
  * Thrown by BatchRequest::execute() when one of its batch calls fails as a whole.
@@ -16,8 +17,10 @@ use BrightleafDigital\Batch\BatchActionResult;
  *   network error; after an HTTP error response from Asana they normally did not;
  * - {@see self::getUnsentKeys()}: actions of later calls, which were never sent.
  *
- * The original exception (ApiException or RateLimitException) is {@see self::getCause()} and getPrevious(); the
- * status code and response data are copied from it.
+ * The original exception is {@see self::getCause()} and getPrevious(). It is usually an ApiException or
+ * RateLimitException, whose status code and response data are copied onto this exception; but anything thrown while
+ * sending a call is wrapped, including a TokenInvalidException when the token expires between calls and cannot be
+ * refreshed. Catch BatchException and inspect getCause() to tell those apart.
  */
 class BatchException extends ApiException
 {
@@ -30,15 +33,15 @@ class BatchException extends ApiException
     /** @var list<string|int> */
     private array $unsentKeys;
 
-    private ApiException $cause;
+    private Throwable $cause;
 
     /**
-     * @param ApiException $cause The failure of the batch call.
+     * @param Throwable $cause The failure of the batch call.
      * @param array<string|int, BatchActionResult> $results Results of the calls that completed.
      * @param list<string|int> $failedKeys Keys of the actions in the call that failed.
      * @param list<string|int> $unsentKeys Keys of the actions that were never sent.
      */
-    public function __construct(ApiException $cause, array $results, array $failedKeys, array $unsentKeys)
+    public function __construct(Throwable $cause, array $results, array $failedKeys, array $unsentKeys)
     {
         $this->results = $results;
         $this->failedKeys = $failedKeys;
@@ -53,9 +56,9 @@ class BatchException extends ApiException
                 count($unsentKeys),
                 $cause->getMessage()
             ),
-            (int) $cause->getCode(),
-            $cause->getRequestData(),
-            $cause->getResponseData(),
+            $cause instanceof ApiException ? (int) $cause->getCode() : 0,
+            $cause instanceof ApiException ? $cause->getRequestData() : [],
+            $cause instanceof ApiException ? $cause->getResponseData() : [],
             $cause
         );
     }
@@ -91,9 +94,10 @@ class BatchException extends ApiException
     }
 
     /**
-     * The exception the failed batch call threw; a RateLimitException when Asana rate-limited it.
+     * The exception the failed batch call threw: an ApiException (a RateLimitException when Asana rate-limited it)
+     * for an API failure, or for example a TokenInvalidException when no valid token was available.
      */
-    public function getCause(): ApiException
+    public function getCause(): Throwable
     {
         return $this->cause;
     }

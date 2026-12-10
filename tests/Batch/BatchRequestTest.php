@@ -8,6 +8,10 @@ use BrightleafDigital\Batch\BatchRequest;
 use BrightleafDigital\Exceptions\ApiException;
 use BrightleafDigital\Exceptions\BatchException;
 use BrightleafDigital\Exceptions\RateLimitException;
+use BrightleafDigital\Exceptions\TokenInvalidException;
+use BrightleafDigital\Config\AsanaClientConfig;
+use BrightleafDigital\Http\AsanaApiClient;
+use GuzzleHttp\Handler\MockHandler;
 use BrightleafDigital\Exceptions\ValidationException;
 use BrightleafDigital\Tests\Support\MockAsana;
 use PHPUnit\Framework\TestCase;
@@ -262,6 +266,42 @@ class BatchRequestTest extends TestCase
             $this->assertSame([], $e->getUnsentKeys());
             $this->assertInstanceOf(RateLimitException::class, $e->getCause());
             $this->assertSame(429, $e->getCode());
+        }
+    }
+
+    public function testAFailureOtherThanAnApiErrorStillReportsWhatRan(): void
+    {
+        $calls = 0;
+        $tokenProvider = function () use (&$calls): string {
+            if (++$calls > 1) {
+                throw new TokenInvalidException('Failed to refresh access token');
+            }
+            return 'token';
+        };
+        $created = MockAsana::json(200, ['data' => array_map(
+            fn ($i) => self::ok(['gid' => (string) $i], 201),
+            range(0, 9)
+        )]);
+        $client = new AsanaApiClient(
+            $tokenProvider,
+            config: new AsanaClientConfig(httpOptions: ['handler' => new MockHandler([$created])])
+        );
+        $batch = (new BatchApiService($client))->builder();
+        for ($i = 0; $i < 15; $i++) {
+            $batch->post('/tasks', ['name' => "Task $i"]);
+        }
+
+        try {
+            $batch->execute();
+            $this->fail('Expected BatchException');
+        } catch (BatchException $e) {
+            $this->assertCount(10, $e->getResults());
+            $this->assertSame(range(10, 14), $e->getFailedKeys());
+            $this->assertSame([], $e->getUnsentKeys());
+            $this->assertInstanceOf(TokenInvalidException::class, $e->getCause());
+            $this->assertSame($e->getCause(), $e->getPrevious());
+            $this->assertSame(0, $e->getCode());
+            $this->assertSame([], $e->getResponseData());
         }
     }
 }

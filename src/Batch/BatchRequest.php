@@ -3,10 +3,10 @@
 namespace BrightleafDigital\Batch;
 
 use BrightleafDigital\Api\BatchApiService;
-use BrightleafDigital\Exceptions\ApiException;
 use BrightleafDigital\Exceptions\BatchException;
 use BrightleafDigital\Exceptions\ValidationException;
 use Countable;
+use Throwable;
 
 /**
  * Collects API calls and sends them through Asana's batch endpoint.
@@ -218,8 +218,9 @@ final class BatchRequest implements Countable
      *
      * @return array<string|int, BatchActionResult> Results keyed like the actions.
      * @throws ValidationException If no actions were added.
-     * @throws BatchException If a batch call as a whole fails (its cause is the ApiException or
-     *                        RateLimitException). Failures of single actions are reported in their results instead.
+     * @throws BatchException If a batch call as a whole fails, for any reason: getCause() is the ApiException or
+     *                        RateLimitException, or e.g. a TokenInvalidException when no valid token was available.
+     *                        Failures of single actions are reported in their results instead.
      */
     public function execute(array $options = []): array
     {
@@ -234,7 +235,8 @@ final class BatchRequest implements Countable
             $actions = array_values($chunk);
             try {
                 $responses = $this->service->createBatchRequest($actions, $options);
-            } catch (ApiException $e) {
+            } catch (Throwable $e) {
+                // Whatever went wrong, the earlier calls have run; always report them.
                 $unsent = [];
                 foreach (array_slice($chunks, $index + 1) as $later) {
                     array_push($unsent, ...array_keys($later));

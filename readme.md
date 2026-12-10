@@ -564,9 +564,11 @@ $results['created']->throwIfFailed();  // ApiException if that action failed
 A batch can succeed while single actions fail, so check each `BatchActionResult` (`isSuccessful()`,
 `getStatusCode()`, `getErrorMessage()`). More than 10 actions are sent as several calls, one after another, so a
 large batch is not atomic: if a later call fails as a whole, the earlier calls' actions have already run. That
-failure is thrown as a `BatchException` (an `ApiException`) whose `getResults()`, `getFailedKeys()` and
-`getUnsentKeys()` say what ran, what was in the failed call, and what was never sent; `getCause()` is the original
-exception. `opt_fields` and, for GET actions, `limit` and `offset` may be passed with
+failure, whatever its cause, is thrown as a `BatchException` (an `ApiException`) whose `getResults()`,
+`getFailedKeys()` and `getUnsentKeys()` say what ran, what was in the failed call, and what was never sent.
+`getCause()` is the original exception: usually an `ApiException` or `RateLimitException`, but also, for example, a
+`TokenInvalidException` when the token expires between calls and cannot be refreshed. Catch `BatchException` and
+inspect `getCause()` rather than catching those types directly around `execute()`. `opt_fields` and, for GET actions, `limit` and `offset` may be passed with
 the other parameters as usual; the builder moves them into the action's `options`, where the batch endpoint expects
 them. The low-level `createBatchRequest()` is still available.
 
