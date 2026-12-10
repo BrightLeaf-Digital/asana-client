@@ -274,6 +274,14 @@ class Scopes
      */
     public const TAGS_WRITE = 'tags:write';
 
+    // 🔹 Task custom types
+    /**
+     * Read access to task custom types.
+     *
+     * @deprecated Asana lists this scope as deprecated and available only to apps already using it.
+     */
+    public const TASK_CUSTOM_TYPES_READ = 'task_custom_types:read';
+
     // 🔹 Task templates
     /**
      * - GET /task_templates
@@ -457,4 +465,11 @@ class Scopes
      * Provides access to the user's name and profile photo through the OpenID Connect user info endpoint.
      */
     public const PROFILE = 'profile';
+
+    // 🔹 Full access
+    /**
+     * Access to every endpoint in the API reference. Asana assumes this scope when an authorization request names
+     * no scopes; request it explicitly to keep a full-access app working if that default ever changes.
+     */
+    public const DEFAULT = 'default';
 }

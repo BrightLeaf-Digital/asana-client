@@ -228,11 +228,11 @@ class ScopesTest extends TestCase
         $reflection = new ReflectionClass(Scopes::class);
         $constants = $reflection->getConstants();
 
-        $specialScopes = ['openid', 'email', 'profile'];
+        $specialScopes = ['openid', 'email', 'profile', 'default'];
 
         foreach ($constants as $name => $value) {
             if (in_array($value, $specialScopes, true)) {
-                // OpenID scopes don't follow the resource:action pattern
+                // OpenID scopes and the full-access default scope don't follow the resource:action pattern
                 continue;
             }
 
@@ -304,5 +304,14 @@ class ScopesTest extends TestCase
             $uniqueValues,
             'All scope values should be unique'
         );
+    }
+
+    /**
+     * Test the full-access and deprecated task custom types scopes.
+     */
+    public function testDefaultAndTaskCustomTypesScopes(): void
+    {
+        $this->assertSame('default', Scopes::DEFAULT);
+        $this->assertSame('task_custom_types:read', Scopes::TASK_CUSTOM_TYPES_READ);
     }
 }
