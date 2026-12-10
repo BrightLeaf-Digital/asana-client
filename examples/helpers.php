@@ -40,7 +40,6 @@ $asanaClient = AsanaClient::OAuth(
 );
 
 $projectGid = $_GET['project'] ?? '';
-$escape = fn (?string $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 
 try {
     // 1. Pagination: every task of the project, 100 per request, wrapped in Task models.
@@ -55,19 +54,21 @@ try {
     foreach ($paginator->models() as $task) {
         /** @var Task $task */
         $tasks[] = $task;
-        echo '<li>' . ($task->isCompleted() ? '&#10003; ' : '') . $escape($task->getName())
-            . ' &mdash; ' . $escape($task->getAssignee()?->getName() ?? 'unassigned')
-            . ($task->getDueOn() ? ' (due ' . $escape($task->getDueOn()) . ')' : '') . '</li>';
+        $name = htmlspecialchars((string) $task->getName(), ENT_QUOTES, 'UTF-8');
+        $assignee = htmlspecialchars($task->getAssignee()?->getName() ?? 'unassigned', ENT_QUOTES, 'UTF-8');
+        $due = htmlspecialchars((string) $task->getDueOn(), ENT_QUOTES, 'UTF-8');
+        echo '<li>' . ($task->isCompleted() ? '&#10003; ' : '') . $name . ' &mdash; ' . $assignee
+            . ($due !== '' ? ' (due ' . $due . ')' : '') . '</li>';
     }
-    echo '</ul><p>' . $paginator->getPagesFetched() . ' page(s) fetched.</p>';
+    echo '</ul><p>' . htmlspecialchars((string) $paginator->getPagesFetched()) . ' page(s) fetched.</p>';
 
     // 2. Asynchronous requests: the project and the current user, fetched concurrently.
     $results = Utils::unwrap([
         'project' => $asanaClient->projects()->async()->call('getProject', $projectGid, ['opt_fields' => 'name']),
         'me' => $asanaClient->users()->async()->call('getCurrentUser', ['opt_fields' => 'name']),
     ]);
-    echo '<h2>' . $escape($results['project']['name']) . '</h2>';
-    echo '<p>Signed in as ' . $escape($results['me']['name']) . '.</p>';
+    echo '<h2>' . htmlspecialchars((string) $results['project']['name'], ENT_QUOTES, 'UTF-8') . '</h2>';
+    echo '<p>Signed in as ' . htmlspecialchars((string) $results['me']['name'], ENT_QUOTES, 'UTF-8') . '.</p>';
 
     // 3. Batch: the stories of the first 15 tasks, in two batch calls instead of 15 requests.
     $batch = $asanaClient->batch()->builder();
@@ -79,16 +80,18 @@ try {
         echo '<h2>Comments per task</h2><ul>';
         foreach ($batch->execute() as $taskGid => $result) {
             if (!$result->isSuccessful()) {
-                echo '<li>' . $escape((string) $taskGid) . ': ' . $escape($result->getErrorMessage()) . '</li>';
+                echo '<li>' . htmlspecialchars((string) $taskGid, ENT_QUOTES, 'UTF-8') . ': '
+                    . htmlspecialchars((string) $result->getErrorMessage(), ENT_QUOTES, 'UTF-8') . '</li>';
                 continue;
             }
             $comments = array_filter($result->getData(), fn (array $story) => $story['type'] === 'comment');
-            echo '<li>' . $escape((string) $taskGid) . ': ' . count($comments) . ' comment(s)</li>';
+            echo '<li>' . htmlspecialchars((string) $taskGid, ENT_QUOTES, 'UTF-8') . ': ' . count($comments)
+                . ' comment(s)</li>';
         }
         echo '</ul>';
     }
 } catch (ApiException | ValidationException | NotFoundExceptionInterface | ContainerExceptionInterface $e) {
-    echo 'Error: ' . $escape($e->getMessage());
+    echo 'Error: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
 } catch (Throwable $e) {
-    echo 'Unexpected error: ' . $escape($e->getMessage());
+    echo 'Unexpected error: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
 }
