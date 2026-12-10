@@ -4,6 +4,52 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning.
 
+## v1.0.0 - 2026-12-10
+
+### Added
+- add AsanaClientConfig and tune the HTTP client (e04e877)
+- add asynchronous requests (b2d3cb3)
+- add model classes for Asana resources (ba5d493)
+- add pagination helpers (b014c71)
+- add a batch request builder (652e425)
+- add event streams with sync token management (bcfd1c8)
+- add the missing tag, user and AI Studio operations (a32b029)
+- add the default and task_custom_types:read OAuth scopes (ab47899)
+
+### Documentation
+- add an example of the pagination, batch, async and model helpers (58e72aa)
+- mark the remaining roadmap items complete (96e7701)
+- drop the performance benchmarks metric from the roadmap (0f7057c)
+- correct stale status, token refresh and coverage wording (c323121)
+- document paginator resume and async call-time behaviour (70f8683)
+- document request fields Asana added since the October spec (f570e33)
+- note that reordering an enum option returns an empty object (d5c46b4)
+- prepare the readme for 1.0.0 (72e7436)
+
+### Fixed
+- read the project's workspace from getProject()'s return value (7c620ed)
+- copy a shared HandlerStack instead of mutating it (2886cd1)
+- give EventStream at-least-once delivery (105f996)
+- report partial results when a batch call fails (ff25d5a)
+- refuse to paginate responses without a data list (8141a59)
+- bound retry waits and abort stalled requests (4a2978b)
+- validate paginate() arguments up front (c18cf9b)
+- log the events sync-token 412 at info level (60aafd3)
+- send updateEnumOption to PUT /enum_options/{gid} (b09547e)
+- surface token storage write failures (ecbc9ef)
+- ignore spec commit metadata in the drift check (e0cf104)
+- wrap every batch call failure in BatchException (d06b2df)
+- accept "me" and an email address in membership lookups by user (08ee052)
+- send search filters Asana accepts from getOverdueTasks() (f33ed60)
+- escape output inline in the helpers example (0688c2b)
+
+### Tests
+- clear PHPUnit notices and setAccessible() deprecations (45c1562)
+- check API coverage against Asana's OpenAPI spec (4ea55af)
+- add an opt-in live suite against the real Asana API (b1f82dd)
+- extend the live suite and report which operations it exercises (9114c41)
+
+
 ## v0.2.9 - 2026-11-12
 
 ### Added
