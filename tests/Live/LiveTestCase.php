@@ -3,6 +3,7 @@
 namespace BrightleafDigital\Tests\Live;
 
 use BrightleafDigital\AsanaClient;
+use BrightleafDigital\Config\AsanaClientConfig;
 use BrightleafDigital\Exceptions\ApiException;
 use Dotenv\Dotenv;
 use PHPUnit\Framework\TestCase;
@@ -22,7 +23,8 @@ use Throwable;
  * single workspace, that one is used; with several, the suite is skipped rather than guessing.
  *
  * Every object a test creates is named with the "asana-client live test" prefix and deleted in tearDown(), even when
- * the test fails. Nothing that existed before the run is modified or deleted.
+ * the test fails. Nothing that existed before the run is modified or deleted. LiveCoverage records which operations
+ * the run exercised and lists the ones the suite deliberately never sends.
  *
  * Run with `composer test:live`. It is not part of `composer test`, `composer check` or CI.
  */
@@ -32,6 +34,7 @@ abstract class LiveTestCase extends TestCase
 
     private static ?AsanaClient $client = null;
     private static ?string $workspaceGid = null;
+    private static ?string $userGid = null;
     private static ?bool $isOrganization = null;
     private static ?string $teamGid = null;
     private static ?string $skipReason = null;
@@ -80,6 +83,30 @@ abstract class LiveTestCase extends TestCase
     protected static function workspaceGid(): string
     {
         return self::$workspaceGid;
+    }
+
+    /**
+     * GID of the signed-in user.
+     */
+    protected static function userGid(): string
+    {
+        return self::$userGid;
+    }
+
+    /**
+     * Whether the workspace is an organization (has teams).
+     */
+    protected static function isOrganization(): bool
+    {
+        return (bool) self::$isOrganization;
+    }
+
+    /**
+     * A team the signed-in user belongs to, or null (always null outside an organization).
+     */
+    protected static function teamGid(): ?string
+    {
+        return self::$teamGid;
     }
 
     /**
@@ -136,6 +163,25 @@ abstract class LiveTestCase extends TestCase
     }
 
     /**
+     * Wait for an asynchronous job (duplication, instantiation...) to finish and return it.
+     *
+     * @param array $job The job as returned by the request that started it.
+     * @return array The finished job, with new_task, new_project, new_project_template... filled in.
+     */
+    protected function waitForJob(array $job): array
+    {
+        for ($attempt = 0; $attempt < 30; $attempt++) {
+            $job = self::$client->jobs()->getJob($job['gid']);
+            if (in_array($job['status'] ?? null, ['succeeded', 'failed'], true)) {
+                break;
+            }
+            sleep(2);
+        }
+        $this->assertSame('succeeded', $job['status'] ?? null, 'the job did not succeed within a minute');
+        return $job;
+    }
+
+    /**
      * Skip the test when Asana refuses a feature for this workspace's plan or the token's scopes.
      *
      * @template T
@@ -178,12 +224,15 @@ abstract class LiveTestCase extends TestCase
 
         try {
             $tokenFile = $examples . '/token.json';
-            $client = AsanaClient::OAuth($clientId, $clientSecret, $redirectUri, $tokenFile, null, $salt);
+            // The recording stack lets LiveCoverage report which operations the run really exercised.
+            $config = new AsanaClientConfig(httpOptions: ['handler' => LiveCoverage::handlerStack()]);
+            $client = AsanaClient::OAuth($clientId, $clientSecret, $redirectUri, $tokenFile, null, $salt, $config);
             if ($client->getAccessToken() === null) {
                 self::$skipReason = 'examples/token.json holds no usable token: sign in through examples/index.php.';
                 return;
             }
             $workspaces = $client->workspaces()->getWorkspaces(['opt_fields' => 'name,is_organization']);
+            $me = $client->users()->getCurrentUser(['opt_fields' => 'gid']);
         } catch (Throwable $e) {
             // Only the exception class: messages could echo request details.
             self::$skipReason = 'Could not connect with the examples\' credentials (' . get_class($e) . ').';
@@ -214,6 +263,7 @@ abstract class LiveTestCase extends TestCase
         }
 
         self::$client = $client;
+        self::$userGid = $me['gid'];
         self::$workspaceGid = $workspace['gid'];
         self::$isOrganization = (bool) ($workspace['is_organization'] ?? false);
         if (self::$isOrganization) {

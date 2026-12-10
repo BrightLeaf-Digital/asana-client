@@ -87,9 +87,10 @@ These run the default `unit` suite, which never calls Asana.
 
 ### Live tests against the real Asana API
 
-`tests/Live` is a separate, opt-in suite that makes real round trips: projects, sections, tasks, subtasks, tags,
-comments and reactions, attachments, custom fields and enum options, pagination, batch, async and event streams. It is
-never run by `composer test`, `composer check` or CI.
+`tests/Live` is a separate, opt-in suite that makes real round trips for every operation it can run safely: reads
+of the workspace's users, teams and memberships, and create/read/update/delete cycles for projects, sections, tasks,
+tags, stories, attachments, custom fields, statuses, briefs, templates, portfolios, goals, time tracking, tables and
+records, plus pagination, batch, async and event streams. It is never run by `composer test`, `composer check` or CI.
 
 1. Set up the examples (`examples/.env` with `ASANA_CLIENT_ID`, `ASANA_CLIENT_SECRET`, `ASANA_REDIRECT_URI` and
    `SALT`) and sign in through `examples/index.php`, so `examples/token.json` holds a token. The suite loads both
@@ -106,6 +107,23 @@ The suite only touches objects it creates. They are named `asana-client live tes
 even when a test fails. Without credentials every test is skipped; features the workspace's plan does not allow
 (HTTP 402/403) are skipped with a message. `ASANA_LIVE_EXAMPLES_DIR` points it at another directory holding `.env` and
 `token.json`.
+
+When the run ends it prints which of the implemented operations it exercised and writes the full list to
+`build/live-coverage.md`, sorting every operation into one of four groups:
+
+- **exercised**: Asana answered at least one request for it with a 2xx status;
+- **refused**: Asana only answered 402 or 403 (the workspace's plan or the token's scopes), or the operation needs an
+  object that such a refused operation would have created (`LiveCoverage::REQUIRES`);
+- **excluded for safety**: listed with its reason in `LiveCoverage::EXCLUDED`. These are operations that would change
+  other people's access or work, workspace-wide settings, data the suite did not create, or the signed-in user's own
+  access to a test object;
+- **not exercised**: none of the above. This should stay at zero: give a new operation a live test, or add it to
+  `EXCLUDED` with the reason.
+
+Two rules learned the hard way, to keep in mind when adding live tests: never unfollow or unassign an object the
+suite must delete later (a task with no project, assignee or follower is visible to nobody), and never add or remove
+members of a test object (adding the signed-in user to their own portfolio reset them from admin to editor, and the
+portfolio could no longer be deleted through the API).
 
 ### Writing Tests
 
