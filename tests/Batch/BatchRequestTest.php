@@ -6,6 +6,8 @@ use BrightleafDigital\Api\BatchApiService;
 use BrightleafDigital\Batch\BatchActionResult;
 use BrightleafDigital\Batch\BatchRequest;
 use BrightleafDigital\Exceptions\ApiException;
+use BrightleafDigital\Exceptions\BatchException;
+use BrightleafDigital\Exceptions\RateLimitException;
 use BrightleafDigital\Exceptions\ValidationException;
 use BrightleafDigital\Tests\Support\MockAsana;
 use PHPUnit\Framework\TestCase;
@@ -209,5 +211,57 @@ class BatchRequestTest extends TestCase
         $this->assertSame(['offset' => 'n'], $result->getNextPage());
         $this->assertSame([], $result->getErrors());
         $this->assertNull($result->getErrorMessage());
+    }
+
+    public function testAFailedLaterCallReportsWhatAlreadyRan(): void
+    {
+        $created = MockAsana::json(200, ['data' => array_map(
+            fn ($i) => self::ok(['gid' => (string) $i], 201),
+            range(0, 9)
+        )]);
+        $mock = new MockAsana([
+            $created,
+            MockAsana::json(400, ['errors' => [['message' => 'workspace: Missing input']]]),
+        ]);
+        $batch = (new BatchApiService($mock->client))->builder();
+        for ($i = 0; $i < 25; $i++) {
+            $batch->post('/tasks', ['name' => "Task $i"], key: "t$i");
+        }
+
+        try {
+            $batch->execute();
+            $this->fail('Expected BatchException');
+        } catch (BatchException $e) {
+            $this->assertSame(array_map(fn ($i) => "t$i", range(0, 9)), array_keys($e->getResults()));
+            $this->assertSame(201, $e->getResults()['t9']->getStatusCode());
+            $this->assertSame(array_map(fn ($i) => "t$i", range(10, 19)), $e->getFailedKeys());
+            $this->assertSame(array_map(fn ($i) => "t$i", range(20, 24)), $e->getUnsentKeys());
+            $this->assertSame(400, $e->getCode());
+            $this->assertInstanceOf(ApiException::class, $e->getPrevious());
+            $this->assertSame($e->getPrevious(), $e->getCause());
+            $this->assertStringContainsString('workspace: Missing input', $e->getMessage());
+            $this->assertSame(['errors' => [['message' => 'workspace: Missing input']]], $e->getResponseData());
+        }
+        $this->assertCount(2, $mock->history, 'the third call is never sent');
+    }
+
+    public function testAFailedFirstCallIsABatchExceptionToo(): void
+    {
+        $mock = new MockAsana([
+            MockAsana::json(429, ['errors' => [['message' => 'slow']]], ['Retry-After' => '30']),
+        ], ['max_retries' => 0]);
+        $batch = (new BatchApiService($mock->client))->builder();
+        $batch->get('/tasks/1');
+
+        try {
+            $batch->execute();
+            $this->fail('Expected BatchException');
+        } catch (BatchException $e) {
+            $this->assertSame([], $e->getResults());
+            $this->assertSame([0], $e->getFailedKeys());
+            $this->assertSame([], $e->getUnsentKeys());
+            $this->assertInstanceOf(RateLimitException::class, $e->getCause());
+            $this->assertSame(429, $e->getCode());
+        }
     }
 }

@@ -4,7 +4,7 @@ namespace BrightleafDigital\Batch;
 
 use BrightleafDigital\Api\BatchApiService;
 use BrightleafDigital\Exceptions\ApiException;
-use BrightleafDigital\Exceptions\RateLimitException;
+use BrightleafDigital\Exceptions\BatchException;
 use BrightleafDigital\Exceptions\ValidationException;
 use Countable;
 
@@ -212,11 +212,14 @@ final class BatchRequest implements Countable
      * The builder is left unchanged, so it can be executed again; call clear() to reuse it for other actions.
      *
      * @param array $options Query options for the batch calls themselves (opt_pretty...).
+     * More than 10 actions are sent as several calls, one after another, so the batch is not atomic: actions of
+     * earlier calls have run even if a later call fails. That failure is thrown as a BatchException carrying the
+     * results so far and the keys of the failed and unsent actions.
+     *
      * @return array<string|int, BatchActionResult> Results keyed like the actions.
      * @throws ValidationException If no actions were added.
-     * @throws ApiException If a batch call as a whole fails. Failures of single actions are reported in their
-     *                      results instead.
-     * @throws RateLimitException
+     * @throws BatchException If a batch call as a whole fails (its cause is the ApiException or
+     *                        RateLimitException). Failures of single actions are reported in their results instead.
      */
     public function execute(array $options = []): array
     {
@@ -225,10 +228,19 @@ final class BatchRequest implements Countable
         }
 
         $results = [];
-        foreach (array_chunk($this->actions, self::MAX_ACTIONS_PER_CALL, true) as $chunk) {
+        $chunks = array_chunk($this->actions, self::MAX_ACTIONS_PER_CALL, true);
+        foreach ($chunks as $index => $chunk) {
             $keys = array_keys($chunk);
             $actions = array_values($chunk);
-            $responses = $this->service->createBatchRequest($actions, $options);
+            try {
+                $responses = $this->service->createBatchRequest($actions, $options);
+            } catch (ApiException $e) {
+                $unsent = [];
+                foreach (array_slice($chunks, $index + 1) as $later) {
+                    array_push($unsent, ...array_keys($later));
+                }
+                throw new BatchException($e, $results, $keys, $unsent);
+            }
 
             foreach ($keys as $position => $key) {
                 $response = $responses[$position] ?? null;
