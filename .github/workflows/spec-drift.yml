@@ -1,0 +1,48 @@
+# Weekly check that the library still covers Asana's published OpenAPI spec.
+#
+# Clones https://github.com/Asana/openapi and runs `composer spec:coverage -- --check`,
+# which fails when the spec has operations or scopes that are not in the committed
+# tests/Coverage/asana-operations.json (new endpoints Asana published), or when the
+# library no longer covers it. A failed scheduled run notifies the repository's
+# maintainers; to resolve it, run `composer spec:coverage` locally (it pulls
+# docs/openapi and regenerates the list), implement or allow-list the new operations,
+# and commit.
+#
+# Schedule and manual runs only: it never runs on pull requests and is not a required
+# status check, so new upstream endpoints never block an unrelated merge.
+name: Asana spec drift
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  spec-drift:
+    name: Asana spec drift
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: openssl, mbstring
+          coverage: none
+          ini-values: memory_limit=-1
+
+      - name: Install dependencies (with cache)
+        uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+        with:
+          composer-options: --prefer-dist --no-progress --no-interaction
+
+      - name: Clone Asana's OpenAPI spec
+        run: git clone --quiet https://github.com/Asana/openapi.git docs/openapi
+
+      - name: Compare the spec with the committed operation list and the services
+        run: composer spec:coverage -- --check
