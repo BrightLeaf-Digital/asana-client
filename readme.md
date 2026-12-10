@@ -110,6 +110,7 @@ See the [rich text documentation](https://developers.asana.com/docs/rich-text) f
 - **SCIM Directory Lists** - List users and groups with optional pagination using a service account token
 - **Project Templates** - Create projects from templates
 - **Batch API** - Execute multiple API requests in a single call
+- **Asynchronous requests** - Run any service method concurrently through `async()`
 - **Configurable HTTP client** - Timeouts, retries, headers and raw Guzzle options through `AsanaClientConfig`
 - **Status Updates** - Post and retrieve project status updates
 - **User Task Lists** - Access "My Tasks" and personal task lists
@@ -490,6 +491,30 @@ use GuzzleHttp\Psr7\Response;
 $mock = new MockHandler([new Response(200, [], '{"data":{"gid":"1","name":"Test"}}')]);
 $client = AsanaClient::withPAT('test', false, config: new AsanaClientConfig(httpOptions: ['handler' => $mock]));
 ```
+
+### Asynchronous Requests
+
+Every service method that makes one request can run asynchronously through `async()`. It takes the same arguments
+and returns a Guzzle promise for the same result, so independent requests run concurrently:
+
+```php
+use GuzzleHttp\Promise\Utils;
+
+$results = Utils::unwrap([
+    'task'    => $client->tasks()->async()->getTask($taskGid, ['opt_fields' => 'name']),
+    'project' => $client->projects()->async()->getProject($projectGid),
+    'me'      => $client->users()->async()->getCurrentUser(),
+]);
+echo $results['task']['name'];
+
+// call() does the same with the method name as a string, which PHPStan and IDEs can check
+$promise = $client->tasks()->async()->call('getTask', $taskGid);
+```
+
+Validation errors are thrown immediately; API errors reject the promise with `ApiException` or
+`RateLimitException`. Retries happen inside the promise chain without blocking other requests. To cap concurrency,
+use `GuzzleHttp\Promise\Each::ofLimit()`. The underlying `requestAsync()` is available on `AsanaApiClient` through
+`AsyncHttpClientInterface`.
 
 ### Examples
 More examples are available in the `examples` folder, including:

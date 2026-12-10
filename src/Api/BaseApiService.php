@@ -2,10 +2,13 @@
 
 namespace BrightleafDigital\Api;
 
+use BrightleafDigital\Async\AsyncServiceProxy;
 use BrightleafDigital\Exceptions\ApiException;
 use BrightleafDigital\Exceptions\RateLimitException;
+use BrightleafDigital\Http\AsyncHttpClientInterface;
 use BrightleafDigital\Http\HttpClientInterface;
 use BrightleafDigital\Utils\ValidationTrait;
+use LogicException;
 
 /**
  * Base class for all Asana API service classes.
@@ -35,6 +38,45 @@ abstract class BaseApiService
     public function __construct(HttpClientInterface $client)
     {
         $this->client = $client;
+    }
+
+    /**
+     * Call this service's methods asynchronously.
+     *
+     * Each method of the returned proxy takes the same arguments as the method of the same name on this service
+     * and returns a Guzzle promise for its result. Combine promises with GuzzleHttp\Promise\Utils (all, unwrap,
+     * settle) to run requests concurrently:
+     *
+     * ```php
+     * $promises = [];
+     * foreach ($taskGids as $gid) {
+     *     $promises[$gid] = $client->tasks()->async()->getTask($gid, ['opt_fields' => 'name']);
+     * }
+     * $tasks = \GuzzleHttp\Promise\Utils::unwrap($promises);
+     * ```
+     *
+     * @return AsyncServiceProxy
+     * @throws LogicException If the HTTP client cannot send asynchronous requests.
+     */
+    public function async(): AsyncServiceProxy
+    {
+        if (!$this->client instanceof AsyncHttpClientInterface) {
+            throw new LogicException(sprintf(
+                'Asynchronous calls need an HTTP client implementing %s; %s does not.',
+                AsyncHttpClientInterface::class,
+                get_class($this->client)
+            ));
+        }
+
+        return new AsyncServiceProxy(
+            $this,
+            function (HttpClientInterface $client): self {
+                $copy = clone $this;
+                $copy->client = $client;
+                return $copy;
+            },
+            $this->client
+        );
     }
 
     /**

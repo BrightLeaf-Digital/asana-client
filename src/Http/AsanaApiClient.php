@@ -16,8 +16,9 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use Throwable;
 
-class AsanaApiClient implements HttpClientInterface
+class AsanaApiClient implements AsyncHttpClientInterface
 {
     /**
      * Default maximum number of retry attempts for rate-limited requests.
@@ -242,6 +243,18 @@ class AsanaApiClient implements HttpClientInterface
     }
 
     /**
+     * @inheritDoc
+     */
+    public function requestAsync(
+        string $method,
+        string $uri,
+        array $options = [],
+        int $responseType = self::RESPONSE_DATA
+    ): PromiseInterface {
+        return $this->executeAsyncWithRetry($method, $uri, $options, $responseType, 0, 0);
+    }
+
+    /**
      * Execute a request with retry logic for rate limiting and transient failures.
      * @param string $method The HTTP method to use.
      * @param string $uri The URI to make the request to.
@@ -280,6 +293,58 @@ class AsanaApiClient implements HttpClientInterface
         }
 
         return $this->buildResult($response, $method, $uri, $options, $responseType);
+    }
+
+    /**
+     * Asynchronous counterpart of executeWithRetry(). Waits between retries with Guzzle's `delay`
+     * option, which the curl multi handler honours without blocking other transfers.
+     * @param string $method The HTTP method to use.
+     * @param string $uri The URI to make the request to.
+     * @param array $options Additional options for the request.
+     * @param int $responseType The type of response to return.
+     * @param int $retryCount Current retry attempt number.
+     * @param int $delaySeconds Seconds to wait before sending.
+     * @return PromiseInterface
+     */
+    private function executeAsyncWithRetry(
+        string $method,
+        string $uri,
+        array $options,
+        int $responseType,
+        int $retryCount,
+        int $delaySeconds
+    ): PromiseInterface {
+        $this->logRequest($method, $uri, $options, $retryCount);
+
+        $sendOptions = $options;
+        if ($delaySeconds > 0) {
+            $sendOptions[RequestOptions::DELAY] = $delaySeconds * 1000;
+        }
+
+        return $this->httpClient->requestAsync($method, $uri, $sendOptions)->then(
+            fn (ResponseInterface $response) => $this->buildResult($response, $method, $uri, $options, $responseType),
+            function ($reason) use ($method, $uri, $options, $responseType, $retryCount) {
+                if (!$reason instanceof GuzzleException) {
+                    throw $reason instanceof Throwable
+                        ? $reason
+                        : new ApiException('Asynchronous request failed: ' . print_r($reason, true));
+                }
+
+                $delay = $this->getRetryDelay($reason, $method, $uri, $retryCount);
+                if ($delay === null) {
+                    throw $this->createException($reason, $method, $uri, $options, $retryCount);
+                }
+
+                return $this->executeAsyncWithRetry(
+                    $method,
+                    $uri,
+                    $this->rewindBodyStreams($options),
+                    $responseType,
+                    $retryCount + 1,
+                    $delay
+                );
+            }
+        );
     }
 
     /**
