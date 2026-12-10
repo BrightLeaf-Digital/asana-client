@@ -18,11 +18,17 @@ This library was created because the official Asana PHP library is no longer mai
 
 ## Status
 
-The library follows semantic versioning. While the version is below 1.0.0, a minor release may contain breaking changes; each one is listed below.
+The library follows [semantic versioning](https://semver.org). From 1.0.0 the public API is stable: a breaking change only comes with a new major version.
 
-### Breaking Changes (v0.x → v0.y)
+### Upgrading to 1.0.0
 
-As we approach v1.0, several foundational changes have been made:
+Breaking changes since 0.2.9:
+
+- **Enum Options**: `CustomFieldApiService::updateEnumOption()` now sends `PUT /enum_options/{enum_option_gid}`, the endpoint Asana documents, instead of a nested custom-field path that does not exist. Its `$customFieldGid` parameter was removed: call `updateEnumOption($enumOptionGid, $data)`.
+- **HTTP Defaults**: `AsanaApiClient` now retries idempotent requests (GET, HEAD, OPTIONS, PUT, DELETE) after a 500, 502, 503 or 504 response or a connection failure, up to `maxRetries` times with exponential backoff; POST requests are never retried this way. It also sends a `User-Agent` header and gives up connecting after 10 seconds. Pass an `AsanaClientConfig` with `retryServerErrors: false` or `connectTimeout: 0` to restore the old behaviour. Without a `Retry-After` header, the wait before retrying a 429 now grows with each attempt (1, 2, 4... seconds) instead of always being `initialBackoff * 2^maxRetries`. Retry waits are capped at 60 seconds (`maxRetryWait`): a `Retry-After` longer than that now throws `RateLimitException` at once instead of sleeping. A request with no data moving for 120 seconds (`idleTimeout`) is now aborted instead of hanging; there is still no total timeout by default.
+- **Token Storage**: `FileTokenStorage::save()` now throws a `RuntimeException` when the token file cannot be written, instead of only raising a PHP warning; custom `TokenStorageInterface` implementations should throw as well. After an automatic refresh a failed save is logged and the new token stays in use for the rest of the process, and refresh subscribers are still notified.
+
+Earlier 0.x releases made the changes below. They matter when upgrading from a version older than 0.2.9:
 
 - **Constructor Changes**: `AsanaClient` now requires a `Psr\Container\ContainerInterface`. Use the static factories (`withPAT`, `OAuth`, `withAccessToken`) for the simplest setup.
 - **Dependency Injection**: The library now uses a service container. You can replace core components (HTTP client, Auth handler, Token storage) by providing your own container.
@@ -32,8 +38,6 @@ As we approach v1.0, several foundational changes have been made:
 - **Static Factories**: `withPersonalAccessToken` has been renamed to `withPAT`.
 - **Token Persistence**: `withAccessToken` no longer writes the token you pass it back to storage. Callers normally pass a token they just loaded from that same storage, so the write was redundant on every request and could overwrite a fresher token refreshed by a concurrent request. Tokens the library obtains itself (`handleCallback()`, a refresh) are still saved, and so are tokens passed to `setAccessToken()` - use that if you want a token persisted immediately.
 - **Webhook Handshake**: `WebhooksApiService::handleHandshake` (and `AsanaClient::handleHandshake`) signature changed to remove redundant arguments.
-- **Enum Options**: `CustomFieldApiService::updateEnumOption()` now sends `PUT /enum_options/{enum_option_gid}`, the endpoint Asana documents, instead of a nested custom-field path that does not exist. Its `$customFieldGid` parameter was removed: call `updateEnumOption($enumOptionGid, $data)`.
-- **HTTP Defaults**: `AsanaApiClient` now retries idempotent requests (GET, HEAD, OPTIONS, PUT, DELETE) after a 500, 502, 503 or 504 response or a connection failure, up to `maxRetries` times with exponential backoff; POST requests are never retried this way. It also sends a `User-Agent` header and gives up connecting after 10 seconds. Pass an `AsanaClientConfig` with `retryServerErrors: false` or `connectTimeout: 0` to restore the old behaviour. Without a `Retry-After` header, the wait before retrying a 429 now grows with each attempt (1, 2, 4... seconds) instead of always being `initialBackoff * 2^maxRetries`. Retry waits are capped at 60 seconds (`maxRetryWait`): a `Retry-After` longer than that now throws `RateLimitException` at once instead of sleeping. A request with no data moving for 120 seconds (`idleTimeout`) is now aborted instead of hanging; there is still no total timeout by default.
 
 ## OAuth Scopes
 
@@ -301,7 +305,7 @@ arrive as task `changed` events. See the [announcement](https://forum.asana.com/
 ## Installation
 
 ```bash
-composer require brightleafdigital/asana-client
+composer require brightleaf-digital/asana-client
 ```
 then use Composer's autoload:
 ```php
