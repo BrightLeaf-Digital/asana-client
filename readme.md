@@ -110,6 +110,7 @@ See the [rich text documentation](https://developers.asana.com/docs/rich-text) f
 - **SCIM Directory Lists** - List users and groups with optional pagination using a service account token
 - **Project Templates** - Create projects from templates
 - **Batch API** - Execute multiple API requests in a single call
+- **Pagination** - Walk every page of any collection with `paginate()`
 - **Asynchronous requests** - Run any service method concurrently through `async()`
 - **Model classes** - Optional typed wrappers (`Task`, `Project`, `User`...) over the response arrays
 - **Configurable HTTP client** - Timeouts, retries, headers and raw Guzzle options through `AsanaClientConfig`
@@ -493,6 +494,32 @@ $mock = new MockHandler([new Response(200, [], '{"data":{"gid":"1","name":"Test"
 $client = AsanaClient::withPAT('test', false, config: new AsanaClientConfig(httpOptions: ['handler' => $mock]));
 ```
 
+### Pagination
+
+Collection endpoints return 100 items at most per request. `paginate()`, available on every service, follows the
+`next_page` offsets for you and fetches pages only as you consume them. Pass the method name, the arguments that come
+before `$options`, then the options:
+
+```php
+// Every task in a project
+foreach ($client->tasks()->paginate('getTasksByProject', [$projectGid], ['opt_fields' => 'name']) as $task) {
+    echo $task['name'], PHP_EOL;
+}
+
+// At most 500 projects of a workspace, as one array
+$projects = $client->projects()->paginate('getProjects', [$workspaceGid], [], 500)->toArray();
+
+// Page by page
+foreach ($client->users()->paginate('getUsers', [$workspaceGid])->pages() as $page) {
+    saveBatch($page);
+}
+```
+
+The page size defaults to 100; pass `limit` in the options to change it. Each `foreach` starts again from the first
+page. After stopping early, `getNextOffset()` gives the offset to pass back as the `offset` option to carry on later.
+For a custom endpoint, build a `BrightleafDigital\Pagination\Paginator` directly from any callable that takes the
+options and returns the full response body.
+
 ### Asynchronous Requests
 
 Every service method that makes one request can run asynchronously through `async()`. It takes the same arguments
@@ -535,6 +562,9 @@ $task['notes'];                            // any field, through array access
 
 // Pick the class from resource_type
 $models = ModelFactory::collection($client->tasks()->getTasksByProject($projectGid));
+
+// Straight from a paginator
+foreach ($client->tasks()->paginate('getTasksByProject', [$projectGid])->models() as $task) { ... }
 ```
 
 Models exist for tasks, projects, sections, tags, users, workspaces, teams, custom fields, enum options, stories,

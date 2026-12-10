@@ -7,8 +7,11 @@ use BrightleafDigital\Exceptions\ApiException;
 use BrightleafDigital\Exceptions\RateLimitException;
 use BrightleafDigital\Http\AsyncHttpClientInterface;
 use BrightleafDigital\Http\HttpClientInterface;
+use BrightleafDigital\Pagination\Paginator;
 use BrightleafDigital\Utils\ValidationTrait;
+use InvalidArgumentException;
 use LogicException;
+use ReflectionMethod;
 
 /**
  * Base class for all Asana API service classes.
@@ -76,6 +79,63 @@ abstract class BaseApiService
                 return $copy;
             },
             $this->client
+        );
+    }
+
+    /**
+     * Walk every page of one of this service's collection methods.
+     *
+     * The method is called with $arguments followed by the page's options and RESPONSE_NORMAL, so it must take
+     * `array $options` and `int $responseType` parameters, as every collection method in this library does.
+     *
+     * ```php
+     * // All tasks in a project, 100 per request
+     * foreach ($client->tasks()->paginate('getTasksByProject', [$projectGid]) as $task) { ... }
+     *
+     * // At most 500 projects in a workspace, as one array
+     * $projects = $client->projects()->paginate('getProjects', [$ws], [], 500)->toArray();
+     * ```
+     *
+     * @param string $method Name of a public collection method of this service, e.g. 'getTasksByProject'.
+     * @param array $arguments Arguments that come before $options, in order, e.g. [$projectGid].
+     * @param array $options Query options for every page (opt_fields, filters...). `limit` defaults to 100.
+     * @param int|null $maxItems Stop after this many items. Null for no limit.
+     * @return Paginator
+     * @throws InvalidArgumentException If the method does not exist or does not take $options and $responseType.
+     */
+    public function paginate(
+        string $method,
+        array $arguments = [],
+        array $options = [],
+        ?int $maxItems = null
+    ): Paginator {
+        if (!method_exists($this, $method) || in_array($method, ['async', 'paginate'], true)) {
+            throw new InvalidArgumentException(sprintf('%s has no method %s().', static::class, $method));
+        }
+
+        $reflection = new ReflectionMethod($this, $method);
+        $parameterNames = array_map(fn ($parameter) => $parameter->getName(), $reflection->getParameters());
+        if (
+            !$reflection->isPublic()
+            || $reflection->isStatic()
+            || !in_array('options', $parameterNames, true)
+            || !in_array('responseType', $parameterNames, true)
+        ) {
+            throw new InvalidArgumentException(sprintf(
+                '%s::%s() cannot be paginated: it must be a public method taking $options and $responseType.',
+                static::class,
+                $method
+            ));
+        }
+
+        return new Paginator(
+            fn (array $pageOptions): array => $this->{$method}(
+                ...$arguments,
+                options: $pageOptions,
+                responseType: HttpClientInterface::RESPONSE_NORMAL
+            ),
+            $options,
+            $maxItems
         );
     }
 
