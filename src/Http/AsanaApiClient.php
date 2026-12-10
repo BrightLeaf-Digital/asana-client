@@ -164,9 +164,9 @@ class AsanaApiClient implements AsyncHttpClientInterface
     }
 
     /**
-     * Build the handler stack: on top of a handler given as the `handler` http option (a HandlerStack is used
-     * as is; any other callable, such as a MockHandler, is wrapped in Guzzle's default stack), or of Guzzle's
-     * default handler otherwise.
+     * Build the handler stack: on top of a handler given as the `handler` http option (a HandlerStack is copied,
+     * so the caller's stack is never modified; any other callable, such as a MockHandler, is wrapped in Guzzle's
+     * default stack), or of Guzzle's default handler otherwise.
      * @param AsanaClientConfig $config
      * @return HandlerStack<callable(RequestInterface, array<mixed>): PromiseInterface<ResponseInterface, mixed>>
      */
@@ -175,7 +175,9 @@ class AsanaApiClient implements AsyncHttpClientInterface
         $handler = $config->getHttpOptions()['handler'] ?? null;
 
         if ($handler instanceof HandlerStack) {
-            return $handler;
+            // Work on a copy: pushing the auth middleware onto the caller's stack would make every client sharing
+            // it send the token of the client built last.
+            return clone $handler;
         }
         if (is_callable($handler)) {
             return HandlerStack::create($handler);

@@ -75,8 +75,9 @@ final class AsanaClientConfig
      * @param array<string, mixed> $httpOptions Raw Guzzle request options (proxy, verify, cert, ...) merged into
      *                                          the client. They override the options derived from this config,
      *                                          except base_uri. A `handler` option becomes the base of the
-     *                                          client's handler stack: a HandlerStack gets the auth middleware
-     *                                          pushed onto it, any other callable (e.g. a MockHandler in tests)
+     *                                          client's handler stack: a HandlerStack is copied and the auth
+     *                                          middleware pushed onto the copy, so one stack can be shared by
+     *                                          several clients; any other callable (e.g. a MockHandler in tests)
      *                                          is wrapped in Guzzle's default stack first.
      */
     public function __construct(

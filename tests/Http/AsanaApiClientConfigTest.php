@@ -2,15 +2,18 @@
 
 namespace BrightleafDigital\Tests\Http;
 
+use BrightleafDigital\AsanaClient;
 use BrightleafDigital\Config\AsanaClientConfig;
 use BrightleafDigital\Exceptions\ApiException;
 use BrightleafDigital\Http\AsanaApiClient;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
+use ReflectionProperty;
 
 /**
  * Exercises AsanaApiClient end to end through a real Guzzle client on a MockHandler, injected the
@@ -221,5 +224,32 @@ class AsanaApiClientConfigTest extends TestCase
 
         $this->assertCount(2, $this->history);
         $this->assertStringContainsString('file-body-123', (string) $this->history[1]['request']->getBody());
+    }
+
+    public function testClientsSharingAHandlerStackEachSendTheirOwnToken(): void
+    {
+        $seen = [];
+        $record = function (RequestInterface $request) use (&$seen): Response {
+            $seen[] = [$request->getHeaderLine('Authorization'), $request->getHeaderLine('Asana-Enable')];
+            return new Response(200, [], '{"data":{}}');
+        };
+        $stack = HandlerStack::create(new MockHandler([$record, $record, $record]));
+        $config = new AsanaClientConfig(httpOptions: ['handler' => $stack]);
+
+        $alice = AsanaClient::withPAT('ALICE_TOKEN', false, config: $config);
+        $bob = AsanaClient::withPAT('BOB_TOKEN', false, config: $config);
+        $bob->enableFeatureFlag('bobs_flag');
+
+        $alice->users()->getCurrentUser();
+        $bob->users()->getCurrentUser();
+        $alice->users()->getCurrentUser();
+
+        $this->assertSame([
+            ['Bearer ALICE_TOKEN', ''],
+            ['Bearer BOB_TOKEN', 'bobs_flag'],
+            ['Bearer ALICE_TOKEN', ''],
+        ], $seen);
+        $middlewareNames = array_column((new ReflectionProperty(HandlerStack::class, 'stack'))->getValue($stack), 1);
+        $this->assertNotContains('asana_auth', $middlewareNames, "the caller's stack must not be modified");
     }
 }
