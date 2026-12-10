@@ -162,6 +162,8 @@ class TablesApiService extends BaseApiService
      *                         Example: "12345"
      * @param array $data Properties to update. Can include:
      * - name (string): New name of the table.
+     * - default_access_level (string): Access level for users who join or are added as members of the
+     *   table: "admin", "editor", "commenter" or "viewer".
      *   Example: ["name" => "Accounts"]
      * @param array $options Optional parameters to customize the request:
      * - opt_fields (string): Comma-separated fields to include in the response

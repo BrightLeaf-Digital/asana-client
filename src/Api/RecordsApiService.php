@@ -95,6 +95,8 @@ class RecordsApiService extends BaseApiService
      *   creation within a table. A duplicate fingerprint fails with a 409 Conflict instead of
      *   creating a second record.
      *   Example: "sfdc-opportunity-0061"
+     * - default_access_level (string): Access level for users who join or are added as members of the
+     *   record: "admin", "editor", "commenter" or "viewer". Not applied when the record is private.
      *   Example: ["table" => "12345", "name" => "Acme Corp", "custom_fields" => ["67890" => "Enterprise"]]
      * @param array $options Optional parameters to customize the request:
      * - opt_fields (string): Comma-separated fields to include in the response
@@ -185,6 +187,8 @@ class RecordsApiService extends BaseApiService
      * - name (string): New name of the record.
      * - custom_fields (array): Map of custom field GID to new value. Only fields already on
      *   the table can be written.
+     * - default_access_level (string): Access level for users who join or are added as members of the
+     *   record: "admin", "editor", "commenter" or "viewer". Not applied when the record is private.
      *   Example: ["name" => "Acme Inc", "custom_fields" => ["67890" => "Mid-market"]]
      * @param array $options Optional parameters to customize the request:
      * - opt_fields (string): Comma-separated fields to include in the response

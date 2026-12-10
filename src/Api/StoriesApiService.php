@@ -61,6 +61,8 @@ class StoriesApiService extends BaseApiService
      * - text (string): The plain text of the comment to update.
      * - html_text (string): The rich text of the comment to update.
      * - is_pinned (bool): Whether the story should be pinned to the top of the task.
+     * - reactions (array): Emoji reactions to add or remove for the authenticated user, each
+     *   ["emoji" => "\u{1F389}", "reacted" => true]. `reacted` false removes only the user's own reaction.
      *
      * @param array $options Optional parameters to customize the request.
      * @param int $responseType The type of response to return.

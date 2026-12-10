@@ -30,7 +30,7 @@ class CustomFieldApiService extends BaseApiService
      *   be created in.
      * - name (string): The name of the custom field.
      * - resource_subtype (string): The type of the custom field. Must be one of: "text",
-     *   "enum", "multi_enum", "number", "date", or "people".
+     *   "enum", "multi_enum", "number", "date", "people" or "reference".
      * Optional fields include:
      * - type (string): *Deprecated: New integrations should prefer resource_subtype*
      * - enum_options (array): Array of objects with name and/or color keys. Required for
@@ -39,6 +39,8 @@ class CustomFieldApiService extends BaseApiService
      * - description (string): Description of the custom field.
      * - precision (integer): For number custom fields, the number of decimal places to display.
      * - format (string): Text formatting option for custom text fields.
+     * - input_restrictions (array): For reference fields, the object types a value may hold: "task",
+     *   "project", "portfolio", "goal", "team", "record".
      * Example: ["workspace" => "12345", "name" => "Priority", "resource_subtype" => "enum",
      *           "enum_options" => [["name" => "High", "color" => "red"], ["name" => "Medium"]]]
      * @param array $options Optional parameters to customize the request:
@@ -151,6 +153,8 @@ class CustomFieldApiService extends BaseApiService
      *   For adding/updating/removing options, see createEnumOption,
      *                      updateEnumOption endpoints instead.
      * - precision (integer): For number custom fields, the number of decimal places
+     * - input_restrictions (array): For reference fields, the object types a value may hold: "task",
+     *   "project", "portfolio", "goal", "team", "record".
      *   Example: ["name" => "New Name", "description" => "Updated description"]
      * @param array $options Optional parameters to customize the request:
      * - opt_fields (string): A comma-separated list of fields to include in the response

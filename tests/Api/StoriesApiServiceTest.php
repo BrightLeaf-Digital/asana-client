@@ -6,6 +6,7 @@ use BrightleafDigital\Api\StoriesApiService;
 use BrightleafDigital\Exceptions\ValidationException;
 use BrightleafDigital\Http\HttpClientInterface;
 use PHPUnit\Framework\MockObject\MockObject;
+use BrightleafDigital\Tests\Support\MockAsana;
 use PHPUnit\Framework\TestCase;
 
 class StoriesApiServiceTest extends TestCase
@@ -191,5 +192,21 @@ class StoriesApiServiceTest extends TestCase
         }
 
         return $this->mockClientMock;
+    }
+
+    /**
+     * Test updateStory passes reactions through unchanged.
+     */
+    public function testUpdateStoryPassesReactionsThrough(): void
+    {
+        $mock = new MockAsana([MockAsana::json(200, ['data' => ['gid' => '9']])]);
+        $service = new StoriesApiService($mock->client);
+        $reactions = [['emoji' => "\u{1F389}", 'reacted' => true], ['emoji' => "\u{1F44D}", 'reacted' => false]];
+
+        $service->updateStory('9', ['reactions' => $reactions]);
+
+        $this->assertSame('PUT', $mock->history[0]['request']->getMethod());
+        $this->assertSame('stories/9', $mock->path(0));
+        $this->assertSame(['data' => ['reactions' => $reactions]], $mock->body(0));
     }
 }

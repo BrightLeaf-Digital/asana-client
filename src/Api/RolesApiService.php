@@ -119,7 +119,8 @@ class RolesApiService extends BaseApiService
      *   Example: "Project Reviewer"
      * - description (string): Description of the role and its purpose.
      *   Example: "Can review and comment on projects"
-     * - base_role_type (string): The base role type to derive permissions from.
+     * - base_role_type (string): The base role type to derive permissions from: "guest", "member",
+     *   "admin", "super_admin" or "csm".
      *   Example: "member"
      *                    Optional:
      * - permissions (object): Fine-grained permission overrides for the role. Each key is a
