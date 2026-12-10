@@ -2,7 +2,8 @@
 # This pipeline validates Composer config, installs dependencies, audits for vulnerabilities,
 # enforces PSR-12 coding standards via PHPCS (lint job), runs PHPUnit tests with coverage (tests job),
 # and verifies compatibility with the lowest allowed dependency versions (lowest-deps job).
-# Runtime installation is checked on PHP 8.1; PHPUnit runs on PHP 8.3+ because it is a dev dependency.
+# PHPUnit runs on PHP 8.3+ because it is a dev dependency; the runtime-smoke job installs the library the way a
+# user would (production dependencies only) on PHP 8.1 and 8.2 and runs tests/Smoke/runtime-smoke.php there.
 name: CI
 
 # Concurrency prevents duplicate runs on the same branch/PR by cancelling in-progress runs.
@@ -210,3 +211,46 @@ jobs:
       # Run tests without coverage to verify functionality with minimum dependency versions
       - name: Run PHPUnit (no coverage)
         run: composer test
+
+  # Runtime smoke test on the oldest supported PHP versions.
+  #
+  # composer.json declares PHP ^8.1, but PHPUnit 12 (a dev dependency) needs 8.3, so the
+  # test suite cannot run there. This job installs the library into a separate project
+  # through a path repository - production dependencies only, as users get it - and runs
+  # tests/Smoke/runtime-smoke.php, which exercises config, retries, pagination, async,
+  # batch, event streams and models over a Guzzle MockHandler.
+  #
+  # Not a required status check, so it may be gated or renamed freely; read the note on
+  # the tests job before making it required.
+  runtime-smoke:
+    name: Runtime smoke (PHP ${{ matrix.php-version }})
+    runs-on: ubuntu-latest
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.1', '8.2']
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: openssl, mbstring, curl
+          coverage: none
+          ini-values: memory_limit=-1
+
+      - name: Install the library into a consumer project
+        run: |
+          mkdir -p "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP/consumer"
+          composer init --no-interaction --name smoke/consumer --stability dev
+          composer config prefer-stable true
+          composer config repositories.local "{\"type\": \"path\", \"url\": \"$GITHUB_WORKSPACE\", \"options\": {\"symlink\": false}}"
+          composer require --no-interaction --no-progress --prefer-dist 'brightleaf-digital/asana-client:*'
+
+      - name: Run the runtime smoke test
+        run: php tests/Smoke/runtime-smoke.php "$RUNNER_TEMP/consumer/vendor/autoload.php"
