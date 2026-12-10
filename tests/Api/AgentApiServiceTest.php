@@ -57,12 +57,14 @@ class AgentApiServiceTest extends TestCase
 
     public function testGetAgentsInWorkspaceThrowsOnEmptyWorkspaceGid(): void
     {
+        $this->httpClient->expects($this->never())->method('request');
         $this->expectException(ValidationException::class);
         $this->service->getAgentsInWorkspace('');
     }
 
     public function testGetAgentsInWorkspaceThrowsOnNonNumericWorkspaceGid(): void
     {
+        $this->httpClient->expects($this->never())->method('request');
         $this->expectException(ValidationException::class);
         $this->service->getAgentsInWorkspace('not-a-gid');
     }
@@ -103,12 +105,14 @@ class AgentApiServiceTest extends TestCase
 
     public function testGetAgentThrowsOnEmptyAgentGid(): void
     {
+        $this->httpClient->expects($this->never())->method('request');
         $this->expectException(ValidationException::class);
         $this->service->getAgent('');
     }
 
     public function testGetAgentThrowsOnNonNumericAgentGid(): void
     {
+        $this->httpClient->expects($this->never())->method('request');
         $this->expectException(ValidationException::class);
         $this->service->getAgent('not-a-gid');
     }

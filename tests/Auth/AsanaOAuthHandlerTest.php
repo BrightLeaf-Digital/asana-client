@@ -34,7 +34,6 @@ class AsanaOAuthHandlerTest extends TestCase
         // Replace the provider with our mock
         $reflection = new ReflectionClass(AsanaOAuthHandler::class);
         $providerProperty = $reflection->getProperty('provider');
-        $providerProperty->setAccessible(true);
         $providerProperty->setValue($this->handler, $this->mockProvider);
     }
 
@@ -268,7 +267,6 @@ class AsanaOAuthHandlerTest extends TestCase
 
         $reflection = new ReflectionClass(AsanaOAuthHandler::class);
         $providerProperty = $reflection->getProperty('provider');
-        $providerProperty->setAccessible(true);
         $provider = $providerProperty->getValue($handler);
 
         $this->assertInstanceOf(OAuth2Provider::class, $provider);
@@ -316,7 +314,6 @@ class AsanaOAuthHandlerTest extends TestCase
             $this->mockProvider = $this->mockProviderMock;
             $reflection = new ReflectionClass(AsanaOAuthHandler::class);
             $providerProperty = $reflection->getProperty('provider');
-            $providerProperty->setAccessible(true);
             $providerProperty->setValue($this->handler, $this->mockProvider);
         }
 

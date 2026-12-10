@@ -82,6 +82,7 @@ class TypeaheadApiServiceTest extends TestCase
 
     public function testTypeaheadForWorkspaceThrowsWhenNeitherResourceTypeNorTypeProvided(): void
     {
+        $this->httpClient->expects($this->never())->method('request');
         $this->expectException(\BrightleafDigital\Exceptions\ValidationException::class);
         $this->service->typeaheadForWorkspace('12345', ['query' => 'test']);
     }

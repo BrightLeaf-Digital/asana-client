@@ -53,7 +53,6 @@ class AsanaApiClientTest extends TestCase
 
         $reflection = new ReflectionClass(AsanaApiClient::class);
         $httpClientProperty = $reflection->getProperty('httpClient');
-        $httpClientProperty->setAccessible(true);
         $httpClientProperty->setValue($targetClient, $mockHttpClient);
 
         return $mockHttpClient;
@@ -550,7 +549,6 @@ class AsanaApiClientTest extends TestCase
 
         $reflection = new ReflectionClass(AsanaApiClient::class);
         $httpClientProperty = $reflection->getProperty('httpClient');
-        $httpClientProperty->setAccessible(true);
         $httpClient = $httpClientProperty->getValue($client);
 
         // Verify the client was created (we can't easily inspect Guzzle config)
@@ -597,11 +595,9 @@ class AsanaApiClientTest extends TestCase
         $reflection = new ReflectionClass(AsanaApiClient::class);
 
         $maxRetriesProperty = $reflection->getProperty('maxRetries');
-        $maxRetriesProperty->setAccessible(true);
         $this->assertSame(5, $maxRetriesProperty->getValue($client));
 
         $initialBackoffProperty = $reflection->getProperty('initialBackoff');
-        $initialBackoffProperty->setAccessible(true);
         $this->assertSame(2, $initialBackoffProperty->getValue($client));
     }
 
@@ -823,7 +819,6 @@ class AsanaApiClientTest extends TestCase
     {
         $reflection = new ReflectionClass(AsanaApiClient::class);
         $httpClientProperty = $reflection->getProperty('httpClient');
-        $httpClientProperty->setAccessible(true);
         /** @var GuzzleClient $guzzle */
         $guzzle = $httpClientProperty->getValue($client);
 
@@ -858,7 +853,6 @@ class AsanaApiClientTest extends TestCase
 
         $reflection = new ReflectionClass(AsanaApiClient::class);
         $httpClientProperty = $reflection->getProperty('httpClient');
-        $httpClientProperty->setAccessible(true);
         /** @var GuzzleClient $guzzle */
         $guzzle = $httpClientProperty->getValue($client);
 

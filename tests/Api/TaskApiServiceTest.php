@@ -450,6 +450,7 @@ class TaskApiServiceTest extends TestCase
      */
     public function testRollupTaskInvalidGid(): void
     {
+        $this->mockClient->expects($this->never())->method('request');
         $this->expectException(\BrightleafDigital\Exceptions\ValidationException::class);
         $this->service->rollupTask('');
     }
