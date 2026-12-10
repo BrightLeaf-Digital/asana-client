@@ -26,7 +26,9 @@ interface TokenStorageInterface
      *
      * @param array $token The token data to save.
      * @return void
-     * @throws Exception If an implementation that encrypts tokens fails to encrypt before saving.
+     * @throws Exception If an implementation that encrypts tokens fails to encrypt before saving, or the token
+     *                   cannot be written. Implementations should throw rather than fail silently: TokenManager logs
+     *                   a failed save after an automatic refresh and keeps using the token in memory.
      */
     public function save(array $token): void;
 

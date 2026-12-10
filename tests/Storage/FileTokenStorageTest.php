@@ -4,6 +4,7 @@ namespace BrightleafDigital\Tests\Storage;
 
 use BrightleafDigital\Storage\FileTokenStorage;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 class FileTokenStorageTest extends TestCase
 {
@@ -65,5 +66,14 @@ class FileTokenStorageTest extends TestCase
         $storage->save(['access_token' => 'xyz', 'expires' => 1234567890]);
 
         $this->assertSame(['access_token' => 'xyz', 'expires' => 1234567890], $storage->load());
+    }
+
+    public function testAFailedWriteThrowsInsteadOfWarning(): void
+    {
+        $storage = new FileTokenStorage(sys_get_temp_dir() . '/asana-client-missing-dir/' . uniqid() . '/token.json');
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Could not write the token');
+        $storage->save(['access_token' => 'abc']);
     }
 }

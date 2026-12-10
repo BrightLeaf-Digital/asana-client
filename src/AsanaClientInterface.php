@@ -124,7 +124,6 @@ interface AsanaClientInterface
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      * @throws TokenInvalidException If no token is available or the refresh fails
-     * @throws Exception If token encryption fails while saving the refreshed token to storage
      */
     public function refreshToken(): void;
 

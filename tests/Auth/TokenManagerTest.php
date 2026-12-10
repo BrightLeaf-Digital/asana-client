@@ -9,6 +9,8 @@ use BrightleafDigital\Storage\TokenStorageInterface;
 use League\OAuth2\Client\Token\AccessToken;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Psr\Log\NullLogger;
 
 class TokenManagerTest extends TestCase
@@ -154,6 +156,30 @@ class TokenManagerTest extends TestCase
 
         $this->tokenManager->setAccessToken($token);
         $this->assertTrue($called);
+    }
+
+    public function testARefreshedTokenIsUsedEvenWhenStorageCannotSaveIt(): void
+    {
+        $expired = new AccessToken(['access_token' => 'old', 'refresh_token' => 'r', 'expires' => time() - 3600]);
+        $fresh = new AccessToken(['access_token' => 'new', 'refresh_token' => 'r', 'expires' => time() + 3600]);
+
+        $storage = $this->createMock(TokenStorageInterface::class);
+        $storage->method('load')->willReturn($expired->jsonSerialize());
+        $storage->expects($this->once())->method('save')->willThrowException(new RuntimeException('read-only'));
+        $auth = $this->createMock(AuthHandlerInterface::class);
+        $auth->expects($this->once())->method('refreshToken')->willReturn($fresh);
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('error')
+            ->with('Refreshed access token could not be saved to storage', ['error' => 'read-only']);
+
+        $manager = new TokenManager($storage, $auth, $logger);
+        $notified = null;
+        $manager->subscribeToRefresh(function (AccessToken $token) use (&$notified) {
+            $notified = $token->getToken();
+        });
+
+        $this->assertSame('new', $manager->getAccessTokenString());
+        $this->assertSame('new', $notified, 'subscribers still receive the token');
     }
 
     /**

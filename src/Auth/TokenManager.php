@@ -9,6 +9,7 @@ use Exception;
 use League\OAuth2\Client\Token\AccessToken;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use Throwable;
 
 /**
  * Manages the lifecycle of the Asana access token.
@@ -40,7 +41,6 @@ class TokenManager
      *
      * @return string
      * @throws TokenInvalidException
-     * @throws Exception If token encryption fails while saving a refreshed token to storage
      */
     public function getAccessTokenString(): string
     {
@@ -91,7 +91,6 @@ class TokenManager
      * Ensures the token is loaded and valid.
      *
      * @throws TokenInvalidException
-     * @throws Exception If token encryption fails while saving a refreshed token to storage
      */
     public function ensureValidToken(): void
     {
@@ -112,8 +111,10 @@ class TokenManager
     /**
      * Refreshes the token using the refresh token.
      *
+     * The new token replaces the current one and is offered to storage and to refresh subscribers. If storage
+     * cannot save it, the error is logged and the token is still used for this process.
+     *
      * @throws TokenInvalidException
-     * @throws Exception If token encryption fails while saving the refreshed token to storage
      */
     public function refreshToken(): void
     {
@@ -128,12 +129,24 @@ class TokenManager
 
         try {
             $newToken = $this->authHandler->refreshToken($token);
-            $this->setAccessToken($newToken);
-            $this->logger->info('Access token refreshed successfully');
         } catch (AuthException $e) {
             $this->logger->error('Failed to refresh access token', ['error' => $e->getMessage()]);
             throw new TokenInvalidException('Failed to refresh access token: ' . $e->getMessage(), 0, [], $e);
         }
+
+        // The refreshed token is valid whether or not it can be stored, so a storage failure must not fail the
+        // request that triggered the refresh. It is logged, and subscribers still receive the token (they are often
+        // how applications persist it).
+        $this->accessToken = $newToken;
+        try {
+            $this->storage->save($newToken->jsonSerialize());
+        } catch (Throwable $e) {
+            $this->logger->error('Refreshed access token could not be saved to storage', [
+                'error' => $e->getMessage(),
+            ]);
+        }
+        $this->notifySubscribers($newToken);
+        $this->logger->info('Access token refreshed successfully');
     }
 
     /**

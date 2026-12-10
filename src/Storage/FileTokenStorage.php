@@ -4,6 +4,7 @@ namespace BrightleafDigital\Storage;
 
 use BrightleafDigital\Utils\CryptoUtils;
 use Exception;
+use RuntimeException;
 
 /**
  * File-based implementation of TokenStorageInterface with optional encryption.
@@ -68,6 +69,7 @@ class FileTokenStorage implements TokenStorageInterface
     /**
      * @inheritDoc
      * @throws Exception If required OpenSSL functions are unavailable or encryption fails.
+     * @throws RuntimeException If the file cannot be written.
      */
     public function save(array $token): void
     {
@@ -84,7 +86,14 @@ class FileTokenStorage implements TokenStorageInterface
             }
         }
 
-        file_put_contents($this->path, json_encode($token, JSON_PRETTY_PRINT));
+        $json = json_encode($token, JSON_PRETTY_PRINT);
+        if ($json === false || @file_put_contents($this->path, $json) === false) {
+            throw new RuntimeException(sprintf(
+                'Could not write the token to %s: %s',
+                $this->path,
+                $json === false ? json_last_error_msg() : (error_get_last()['message'] ?? 'write failed')
+            ));
+        }
     }
 
     /**
