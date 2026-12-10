@@ -4,12 +4,14 @@ namespace BrightleafDigital\Tests\Pagination;
 
 use BrightleafDigital\Api\EventsApiService;
 use BrightleafDigital\Api\ProjectApiService;
+use BrightleafDigital\Api\ScimApiService;
 use BrightleafDigital\Api\TaskApiService;
 use BrightleafDigital\Models\Task;
 use BrightleafDigital\Pagination\Paginator;
 use BrightleafDigital\Tests\Support\MockAsana;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use UnexpectedValueException;
 
 class PaginatorTest extends TestCase
 {
@@ -229,5 +231,37 @@ class PaginatorTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $events->paginate('stream', ['1']);
+    }
+
+    public function testScimListsAreRefusedInsteadOfReturningNothing(): void
+    {
+        $mock = new MockAsana([MockAsana::json(200, [
+            'schemas' => ['urn:ietf:params:scim:api:messages:2.0:ListResponse'],
+            'totalResults' => 250,
+            'startIndex' => 1,
+            'itemsPerPage' => 100,
+            'Resources' => [['id' => '1', 'userName' => 'a@example.test']],
+        ])]);
+        $scim = new ScimApiService($mock->client);
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessage('SCIM');
+        $scim->paginate('getUsers')->toArray();
+    }
+
+    public function testSingleResourceReadsAreRefused(): void
+    {
+        $paginator = new Paginator(fn () => ['data' => ['gid' => '1', 'name' => 'Not a list']]);
+
+        $this->expectException(UnexpectedValueException::class);
+        $paginator->toArray();
+    }
+
+    public function testBodiesWithoutDataAreRefused(): void
+    {
+        $paginator = new Paginator(fn () => ['something' => 'else']);
+
+        $this->expectException(UnexpectedValueException::class);
+        $paginator->toArray();
     }
 }

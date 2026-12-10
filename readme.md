@@ -519,7 +519,9 @@ foreach ($client->users()->paginate('getUsers', [$workspaceGid])->pages() as $pa
 The page size defaults to 100; pass `limit` in the options to change it. Each `foreach` starts again from the first
 page. After stopping early, `getNextOffset()` gives the offset to pass back as the `offset` option to carry on later.
 For a custom endpoint, build a `BrightleafDigital\Pagination\Paginator` directly from any callable that takes the
-options and returns the full response body.
+options and returns the full response body. Only Asana collections (a list under `data`, with `next_page`) can be
+paginated; any other response, such as a single resource or the SCIM lists (which page with `startIndex`/`count`),
+throws an `UnexpectedValueException` rather than yielding nothing.
 
 ### Batch Requests
 

@@ -9,6 +9,7 @@ use BrightleafDigital\Models\ModelFactory;
 use Generator;
 use InvalidArgumentException;
 use IteratorAggregate;
+use UnexpectedValueException;
 
 /**
  * Lazily walks every page of an Asana collection endpoint.
@@ -102,6 +103,8 @@ final class Paginator implements IteratorAggregate
      * @return Generator<int, array>
      * @throws ApiException
      * @throws RateLimitException
+     * @throws UnexpectedValueException If a response has no list under `data`, i.e. the endpoint is not an Asana
+     *                                  collection (for example the SCIM lists, which page with startIndex/count).
      */
     public function pages(): Generator
     {
@@ -119,9 +122,14 @@ final class Paginator implements IteratorAggregate
             $body = ($this->fetchPage)($options);
             $this->pagesFetched++;
 
-            $items = isset($body['data']) && is_array($body['data']) && array_is_list($body['data'])
-                ? $body['data']
-                : [];
+            if (!isset($body['data']) || !is_array($body['data']) || !array_is_list($body['data'])) {
+                throw new UnexpectedValueException(
+                    'The paginated endpoint did not return a list under "data". Paginator only walks Asana '
+                    . 'collections (data + next_page); endpoints such as single-resource reads or the SCIM lists, '
+                    . 'which page with startIndex/count, cannot be paginated with it.'
+                );
+            }
+            $items = $body['data'];
             $this->nextOffset = self::extractOffset($body);
 
             if ($remaining !== null && count($items) > $remaining) {
