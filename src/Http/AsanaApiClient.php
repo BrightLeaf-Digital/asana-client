@@ -605,6 +605,24 @@ class AsanaApiClient implements AsyncHttpClientInterface
             }
         }
 
+        if ($statusCode === 412 && isset($details['sync'])) {
+            // The events endpoints answer 412 with a fresh sync token both on a stream's first request and when a
+            // token has expired. It is part of normal operation (EventStream handles it), not a failure.
+            $this->logger->info('Events sync token missing or expired; a new token was returned', [
+                'method' => $method,
+                'uri' => $uri,
+                'status_code' => $statusCode,
+            ]);
+
+            return new ApiException(
+                $message,
+                $e->getCode(),
+                ['method' => $method, 'uri' => $uri, 'options' => $this->sanitizeOptions($options)],
+                $details,
+                $e
+            );
+        }
+
         $this->logger->error('API request failed', [
             'method' => $method,
             'uri' => $uri,

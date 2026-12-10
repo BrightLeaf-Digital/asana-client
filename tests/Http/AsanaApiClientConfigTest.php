@@ -14,6 +14,7 @@ use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
+use Psr\Log\LoggerInterface;
 use ReflectionProperty;
 
 /**
@@ -322,5 +323,37 @@ class AsanaApiClientConfigTest extends TestCase
         if (defined('CURLOPT_LOW_SPEED_TIME')) {
             $this->assertArrayNotHasKey(constant('CURLOPT_LOW_SPEED_TIME'), $this->history[0]['options']['curl'] ?? []);
         }
+    }
+
+    public function testAnEventsSyncToken412IsNotLoggedAsAnError(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->never())->method('error');
+        $logger->expects($this->once())->method('info')->with($this->stringContains('sync token'));
+        $config = new AsanaClientConfig(httpOptions: ['handler' => new MockHandler([
+            self::json(412, ['errors' => [['message' => 'Sync token invalid or too old']], 'sync' => 'fresh']),
+        ])]);
+        $client = new AsanaApiClient(fn () => 'token', $logger, config: $config);
+
+        try {
+            $client->request('GET', 'events', ['query' => ['resource' => '1']]);
+            $this->fail('Expected ApiException');
+        } catch (ApiException $e) {
+            $this->assertSame(412, $e->getCode());
+            $this->assertSame('fresh', $e->getResponseData()['sync']);
+        }
+    }
+
+    public function testOther412sAreStillErrors(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('error');
+        $config = new AsanaClientConfig(httpOptions: ['handler' => new MockHandler([
+            self::json(412, ['errors' => [['message' => 'Precondition failed']]]),
+        ])]);
+        $client = new AsanaApiClient(fn () => 'token', $logger, config: $config);
+
+        $this->expectException(ApiException::class);
+        $client->request('PUT', 'tasks/1');
     }
 }
