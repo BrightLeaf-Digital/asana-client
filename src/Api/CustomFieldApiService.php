@@ -400,7 +400,8 @@ class CustomFieldApiService extends BaseApiService
      * - Complete decoded JSON response including data object and other metadata
      *
      * If $responseType is HttpClientInterface::RESPONSE_DATA (default):
-     * - Just the data object containing the updated custom field with reordered enum options
+     * - The data object. Asana's spec documents the moved enum option here, but the API currently answers with
+     *   an empty object, so read the custom field back (getCustomField) to see the new order
      * @throws ApiException
      * @throws RateLimitException
      * @throws ValidationException
