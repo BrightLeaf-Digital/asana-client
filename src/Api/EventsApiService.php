@@ -2,6 +2,7 @@
 
 namespace BrightleafDigital\Api;
 
+use BrightleafDigital\Events\EventStream;
 use BrightleafDigital\Exceptions\RateLimitException;
 use BrightleafDigital\Http\HttpClientInterface;
 use BrightleafDigital\Exceptions\ApiException;
@@ -183,6 +184,67 @@ class EventsApiService extends BaseApiService
             "workspaces/$workspaceGid/events",
             ['query' => $options],
             $responseType
+        );
+    }
+
+    /**
+     * Follow the events on a resource, with sync tokens handled for you.
+     *
+     * The returned stream remembers the sync token between polls, follows has_more, and recovers from an expired
+     * token (reporting it through EventStream::wasReset()). Nothing is requested until poll() or listen() is
+     * called.
+     *
+     * ```php
+     * $stream = $client->events()->stream($projectGid, $savedToken);
+     * $stream->onSyncToken(fn (string $token) => file_put_contents('sync.txt', $token));
+     * foreach ($stream->poll() as $event) { ... }
+     * ```
+     *
+     * @param string $resourceGid The task, project or other resource to follow.
+     * @param string|null $syncToken A token saved from an earlier stream, or null to start from now.
+     * @param array $options Query options sent with every poll (opt_fields, opt_pretty).
+     * @return EventStream
+     * @throws ValidationException If the resource GID is empty or not numeric
+     */
+    public function stream(string $resourceGid, ?string $syncToken = null, array $options = []): EventStream
+    {
+        $this->validateGid($resourceGid, 'Resource GID');
+
+        return new EventStream(
+            fn (?string $sync): array => $this->getEvents(
+                $resourceGid,
+                $sync,
+                $options,
+                HttpClientInterface::RESPONSE_NORMAL
+            ),
+            $syncToken
+        );
+    }
+
+    /**
+     * Follow every event in a workspace, with sync tokens handled for you.
+     *
+     * Workspace events are only available to service accounts in Enterprise+ domains. See stream() for how the
+     * returned EventStream behaves.
+     *
+     * @param string $workspaceGid The workspace or organization to follow.
+     * @param string|null $syncToken A token saved from an earlier stream, or null to start from now.
+     * @param array $options Query options sent with every poll (opt_fields, opt_pretty).
+     * @return EventStream
+     * @throws ValidationException If the workspace GID is empty or not numeric
+     */
+    public function workspaceStream(string $workspaceGid, ?string $syncToken = null, array $options = []): EventStream
+    {
+        $this->validateGid($workspaceGid, 'Workspace GID');
+
+        return new EventStream(
+            fn (?string $sync): array => $this->getWorkspaceEvents(
+                $workspaceGid,
+                $sync,
+                $options,
+                HttpClientInterface::RESPONSE_NORMAL
+            ),
+            $syncToken
         );
     }
 }

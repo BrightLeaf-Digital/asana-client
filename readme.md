@@ -112,6 +112,7 @@ See the [rich text documentation](https://developers.asana.com/docs/rich-text) f
 - **Batch API** - Execute multiple API requests in a single call, with a builder that splits any number of actions into calls of 10
 - **Pagination** - Walk every page of any collection with `paginate()`
 - **Asynchronous requests** - Run any service method concurrently through `async()`
+- **Event streams** - Poll events with sync tokens, `has_more` and expired tokens handled for you
 - **Model classes** - Optional typed wrappers (`Task`, `Project`, `User`...) over the response arrays
 - **Configurable HTTP client** - Timeouts, retries, headers and raw Guzzle options through `AsanaClientConfig`
 - **Status Updates** - Post and retrieve project status updates
@@ -569,6 +570,30 @@ Validation errors are thrown immediately; API errors reject the promise with `Ap
 `RateLimitException`. Retries happen inside the promise chain without blocking other requests. To cap concurrency,
 use `GuzzleHttp\Promise\Each::ofLimit()`. The underlying `requestAsync()` is available on `AsanaApiClient` through
 `AsyncHttpClientInterface`.
+
+### Event Streams
+
+`$client->events()->stream()` follows the events on a resource and takes care of sync tokens: the first poll obtains
+a token, later polls return what happened since, `has_more` is followed, and an expired token is replaced (with
+`wasReset()` telling you events were missed).
+
+```php
+$stream = $client->events()->stream($projectGid, $savedSyncToken);
+$stream->onSyncToken(fn (string $token) => file_put_contents('sync-token.txt', $token));
+
+// Once
+foreach ($stream->poll() as $event) {
+    handle($event);
+}
+
+// Or continuously: poll every 30 seconds until the handler returns false
+$stream->listen(function (array $event) {
+    echo $event['action'], ' ', $event['resource']['resource_type'], PHP_EOL;
+}, intervalSeconds: 30);
+```
+
+`workspaceStream($workspaceGid)` does the same for workspace events (service accounts in Enterprise+ domains). For
+push delivery instead of polling, use `webhooks()` together with the webhook verification helpers.
 
 ### Model Classes
 
