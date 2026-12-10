@@ -111,6 +111,7 @@ See the [rich text documentation](https://developers.asana.com/docs/rich-text) f
 - **Project Templates** - Create projects from templates
 - **Batch API** - Execute multiple API requests in a single call
 - **Asynchronous requests** - Run any service method concurrently through `async()`
+- **Model classes** - Optional typed wrappers (`Task`, `Project`, `User`...) over the response arrays
 - **Configurable HTTP client** - Timeouts, retries, headers and raw Guzzle options through `AsanaClientConfig`
 - **Status Updates** - Post and retrieve project status updates
 - **User Task Lists** - Access "My Tasks" and personal task lists
@@ -515,6 +516,31 @@ Validation errors are thrown immediately; API errors reject the promise with `Ap
 `RateLimitException`. Retries happen inside the promise chain without blocking other requests. To cap concurrency,
 use `GuzzleHttp\Promise\Each::ofLimit()`. The underlying `requestAsync()` is available on `AsanaApiClient` through
 `AsyncHttpClientInterface`.
+
+### Model Classes
+
+Services keep returning arrays. When typed access helps, wrap them in model classes:
+
+```php
+use BrightleafDigital\Models\ModelFactory;
+use BrightleafDigital\Models\Task;
+
+$task = Task::fromArray($client->tasks()->getTask($taskGid));
+$task->getName();
+$task->isCompleted();
+$task->getAssignee()?->getName();          // User model
+$task->getDateTime('due_at');              // DateTimeImmutable|null
+$task->getCustomFieldValue('Priority');    // by name or GID; EnumOption for enum fields
+$task['notes'];                            // any field, through array access
+
+// Pick the class from resource_type
+$models = ModelFactory::collection($client->tasks()->getTasksByProject($projectGid));
+```
+
+Models exist for tasks, projects, sections, tags, users, workspaces, teams, custom fields, enum options, stories,
+attachments, portfolios, goals, status updates, webhooks, events and jobs; anything else becomes a generic
+`AsanaResource`. Getters return `null` for fields the response did not include (see `opt_fields`). Models are
+read-only. Register your own subclass with `ModelFactory::register('task', MyTask::class)`.
 
 ### Examples
 More examples are available in the `examples` folder, including:
