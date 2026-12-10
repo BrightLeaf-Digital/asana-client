@@ -2,6 +2,7 @@
 
 namespace BrightleafDigital\Api;
 
+use BrightleafDigital\Batch\BatchRequest;
 use BrightleafDigital\Http\HttpClientInterface;
 use BrightleafDigital\Exceptions\ApiException;
 use BrightleafDigital\Exceptions\RateLimitException;
@@ -10,6 +11,27 @@ use BrightleafDigital\Exceptions\ValidationException;
 
 class BatchApiService extends BaseApiService
 {
+    /**
+     * Start a batch with the high-level builder.
+     *
+     * The builder accepts any number of actions, splits them into calls of 10 (Asana's limit), and returns one
+     * BatchActionResult per action keyed the way you chose:
+     *
+     * ```php
+     * $batch = $client->batch()->builder();
+     * $batch->get('/tasks/123', ['opt_fields' => 'name'], key: 'task');
+     * $batch->post('/tasks', ['name' => 'New task', 'workspace' => '456'], key: 'created');
+     * $results = $batch->execute();
+     * $name = $results['task']->getData()['name'];
+     * ```
+     *
+     * @return BatchRequest
+     */
+    public function builder(): BatchRequest
+    {
+        return new BatchRequest($this);
+    }
+
     /**
      * Submit a batch request
      * POST /batch

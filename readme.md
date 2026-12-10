@@ -109,7 +109,7 @@ See the [rich text documentation](https://developers.asana.com/docs/rich-text) f
 - **Time Tracking** - Record and manage time entries on tasks
 - **SCIM Directory Lists** - List users and groups with optional pagination using a service account token
 - **Project Templates** - Create projects from templates
-- **Batch API** - Execute multiple API requests in a single call
+- **Batch API** - Execute multiple API requests in a single call, with a builder that splits any number of actions into calls of 10
 - **Pagination** - Walk every page of any collection with `paginate()`
 - **Asynchronous requests** - Run any service method concurrently through `async()`
 - **Model classes** - Optional typed wrappers (`Task`, `Project`, `User`...) over the response arrays
@@ -519,6 +519,32 @@ The page size defaults to 100; pass `limit` in the options to change it. Each `f
 page. After stopping early, `getNextOffset()` gives the offset to pass back as the `offset` option to carry on later.
 For a custom endpoint, build a `BrightleafDigital\Pagination\Paginator` directly from any callable that takes the
 options and returns the full response body.
+
+### Batch Requests
+
+`$client->batch()->builder()` collects any number of actions, sends them through Asana's batch endpoint 10 at a time
+(Asana's limit), and returns one result per action:
+
+```php
+$batch = $client->batch()->builder();
+$batch->get("/tasks/$taskGid", ['opt_fields' => 'name,completed'], key: 'task');
+$batch->get("/projects/$projectGid", key: 'project');
+$batch->post('/tasks', ['name' => 'Follow up', 'workspace' => $workspaceGid], key: 'created');
+$batch->put("/tasks/$otherGid", ['completed' => true]);   // keyed 0
+$batch->delete("/tasks/$oldGid");                          // keyed 1
+
+$results = $batch->execute();
+
+if ($results['task']->isSuccessful()) {
+    echo $results['task']->getData()['name'];
+}
+$results['created']->throwIfFailed();  // ApiException if that action failed
+```
+
+A batch can succeed while single actions fail, so check each `BatchActionResult` (`isSuccessful()`,
+`getStatusCode()`, `getErrorMessage()`). `opt_fields` and, for GET actions, `limit` and `offset` may be passed with
+the other parameters as usual; the builder moves them into the action's `options`, where the batch endpoint expects
+them. The low-level `createBatchRequest()` is still available.
 
 ### Asynchronous Requests
 
