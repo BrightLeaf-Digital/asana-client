@@ -54,6 +54,7 @@ use BrightleafDigital\Api\TimeTrackingCategoriesApiService;
 use BrightleafDigital\Api\TablesApiService;
 use BrightleafDigital\Api\RecordsApiService;
 use BrightleafDigital\Api\NotificationsApiService;
+use BrightleafDigital\Api\AiStudioApiService;
 use BrightleafDigital\Auth\AsanaOAuthHandler;
 use BrightleafDigital\Auth\AuthHandlerInterface;
 use BrightleafDigital\Exceptions\AuthException;
@@ -279,6 +280,7 @@ class AsanaClient implements AsanaClientInterface
             TablesApiService::class,
             RecordsApiService::class,
             NotificationsApiService::class,
+            AiStudioApiService::class,
         ];
 
         foreach ($services as $service) {
@@ -764,6 +766,15 @@ class AsanaClient implements AsanaClientInterface
     public function notifications(): NotificationsApiService
     {
         return $this->container->get(NotificationsApiService::class);
+    }
+
+    /**
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function aiStudio(): AiStudioApiService
+    {
+        return $this->container->get(AiStudioApiService::class);
     }
 
     // --- Feature Flags ---

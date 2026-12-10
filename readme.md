@@ -76,10 +76,10 @@ This library provides comprehensive coverage of the Asana API, including:
 ### Core Resources
 - **Tasks** - Create, read, update, delete tasks and manage task relationships
 - **Projects** - Manage projects, sections, and project memberships
-- **Users** - Get user information and manage user settings
+- **Users** - Get user information, in general or per workspace, and update users' custom field values
 - **Notifications** - Read the authenticated user's Inbox and mark notifications read or unread
 - **Workspaces** - Access workspace information and settings
-- **Tags** - Create and manage tags for organizing tasks
+- **Tags** - Create and manage tags for organizing tasks, and list the tags on a task
 - **Attachments** - Upload and manage file attachments
 - **Custom Fields** - Work with custom fields and their settings
 - **Sections** - Organize tasks within projects using sections
@@ -119,6 +119,7 @@ See the [rich text documentation](https://developers.asana.com/docs/rich-text) f
 - **Status Updates** - Post and retrieve project status updates
 - **User Task Lists** - Access "My Tasks" and personal task lists
 - **Tables and Records** - Manage structured tables, their records, and comments on records
+- **AI Studio** - Report credit utilization per AI Studio run and AI Studio seat allocations (`aiStudio()`)
 
 ### Quick Examples
 

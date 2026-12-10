@@ -524,4 +524,42 @@ class TagsApiService extends BaseApiService
             $responseType
         );
     }
+
+    /**
+     * Get a task's tags
+     * GET /tasks/{task_gid}/tags
+     * Returns compact representations of all of the tags on the task.
+     * Required scope: tags:read
+     * API Documentation: https://developers.asana.com/reference/gettagsfortask
+     *
+     * @param string $taskGid The unique global ID of the task.
+     *                        Example: "12345"
+     * @param array $options Optional parameters to customize the request:
+     * - opt_fields (string): A comma-separated list of fields to include in the response
+     * - opt_pretty (bool): Returns formatted JSON if true
+     * - limit (int): Results per page, 1-100
+     * - offset (string): Offset token from a previous page
+     *
+     * @param int $responseType The type of response to return:
+     *
+     * - HttpClientInterface::RESPONSE_FULL (1): Full response with status, headers, etc.
+     * - HttpClientInterface::RESPONSE_NORMAL (2): Complete decoded JSON body
+     * - HttpClientInterface::RESPONSE_DATA (3): Only the data subset (default)
+     *
+     * @return array The tags (RESPONSE_DATA), or the full body with `data` and `next_page` (RESPONSE_NORMAL), or
+     *               the full response (RESPONSE_FULL).
+     *
+     * @throws ApiException
+     * @throws RateLimitException
+     * @throws ValidationException If the task GID is empty or not numeric
+     */
+    public function getTagsForTask(
+        string $taskGid,
+        array $options = [],
+        int $responseType = HttpClientInterface::RESPONSE_DATA
+    ): array {
+        $this->validateGid($taskGid, 'Task GID');
+
+        return $this->client->request('GET', "tasks/$taskGid/tags", ['query' => $options], $responseType);
+    }
 }

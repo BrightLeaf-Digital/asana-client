@@ -51,6 +51,7 @@ use BrightleafDigital\Api\ProjectPortfolioSettingsApiService;
 use BrightleafDigital\Api\TablesApiService;
 use BrightleafDigital\Api\RecordsApiService;
 use BrightleafDigital\Api\NotificationsApiService;
+use BrightleafDigital\Api\AiStudioApiService;
 use BrightleafDigital\Api\RolesApiService;
 use BrightleafDigital\Api\TimesheetApprovalStatusesApiService;
 use BrightleafDigital\Api\TimeTrackingCategoriesApiService;
@@ -527,4 +528,11 @@ interface AsanaClientInterface
      * @throws NotFoundExceptionInterface
      */
     public function notifications(): NotificationsApiService;
+
+    /**
+     * @return AiStudioApiService
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public function aiStudio(): AiStudioApiService;
 }
