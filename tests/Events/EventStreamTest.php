@@ -7,7 +7,10 @@ use BrightleafDigital\Events\EventStream;
 use BrightleafDigital\Exceptions\ApiException;
 use BrightleafDigital\Exceptions\ValidationException;
 use BrightleafDigital\Tests\Support\MockAsana;
+use ArrayObject;
+use LogicException;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 class EventStreamTest extends TestCase
 {
@@ -71,6 +74,8 @@ class EventStreamTest extends TestCase
 
         $this->assertSame(['1', '2', '3'], array_map(fn ($e) => $e['resource']['gid'], $events));
         $this->assertSame(['s1', 's2'], $tokens);
+        $this->assertSame('s1', $stream->getSyncToken(), 'not committed yet');
+        $stream->commit();
         $this->assertSame('s3', $stream->getSyncToken());
     }
 
@@ -188,7 +193,8 @@ class EventStreamTest extends TestCase
         $this->assertSame('events', $mock->path(0));
         $this->assertSame(['opt_fields' => 'action', 'resource' => '123'], $mock->query(0));
         $this->assertSame(['opt_fields' => 'action', 'resource' => '123', 'sync' => 'tok1'], $mock->query(1));
-        $this->assertSame('tok2', $stream->getSyncToken());
+        $this->assertSame('tok1', $stream->getSyncToken());
+        $this->assertSame('tok2', $stream->commit()->getSyncToken());
     }
 
     public function testServiceWorkspaceStream(): void
@@ -210,5 +216,146 @@ class EventStreamTest extends TestCase
 
         $this->expectException(ValidationException::class);
         $events->stream('');
+    }
+
+    public function testHandlerFailureKeepsTheTokenAndTheUnhandledEvents(): void
+    {
+        $tokens = [];
+        /** @var ArrayObject<int, string> $saved */
+        $saved = new ArrayObject();
+        $stream = new EventStream(self::playback([
+            [
+                'data' => [self::event('1'), self::event('2'), self::event('3')],
+                'sync' => 'AFTER_3',
+                'has_more' => false,
+            ],
+            ['data' => [], 'sync' => 'AFTER_3', 'has_more' => false],
+        ], $tokens), 'START');
+        $stream->onSyncToken(function (string $token) use ($saved) {
+            $saved[] = $token;
+        });
+
+        try {
+            $stream->listen(function (array $event) {
+                if ($event['resource']['gid'] === '2') {
+                    throw new RuntimeException('handler failed');
+                }
+            });
+            $this->fail('Expected the handler exception');
+        } catch (RuntimeException) {
+            $this->addToAssertionCount(1);
+        }
+
+        $this->assertSame('START', $stream->getSyncToken(), 'a restart must re-read events 2 and 3');
+        $this->assertSame([], $saved->getArrayCopy());
+
+        $retried = $stream->poll();
+        $this->assertSame(['2', '3'], array_map(fn ($e) => $e['resource']['gid'], $retried));
+        $stream->commit();
+        $this->assertSame('AFTER_3', $stream->getSyncToken());
+        $this->assertSame(['AFTER_3'], $saved->getArrayCopy());
+    }
+
+    public function testARestartFromTheSavedTokenRedeliversUncommittedEvents(): void
+    {
+        $server = function (?string $sync): array {
+            return $sync === 'START'
+                ? ['data' => [self::event('1'), self::event('2')], 'sync' => 'AFTER_2', 'has_more' => false]
+                : ['data' => [], 'sync' => $sync, 'has_more' => false];
+        };
+        $saved = 'START';
+
+        $first = new EventStream($server, $saved);
+        $first->onSyncToken(function (string $token) use (&$saved) {
+            $saved = $token;
+        });
+        $this->assertCount(2, $first->poll());
+        // The process dies here, before commit().
+
+        $second = new EventStream($server, $saved);
+        $this->assertCount(2, $second->poll(), 'both events are delivered again');
+    }
+
+    public function testListenCommitsAfterEachFullyHandledPoll(): void
+    {
+        $tokens = [];
+        $saved = [];
+        $stream = new EventStream(self::playback([
+            ['data' => [self::event('1')], 'sync' => 's2', 'has_more' => false],
+            ['data' => [self::event('2')], 'sync' => 's3', 'has_more' => false],
+        ], $tokens), 's1');
+        $stream->setSleeper(fn () => null);
+        $stream->onSyncToken(function (string $token) use (&$saved, $stream) {
+            $saved[] = [$token, $stream->getSyncToken()];
+        });
+
+        $stream->listen(fn () => null, 0, 2);
+
+        $this->assertSame([['s2', 's2'], ['s3', 's3']], $saved);
+    }
+
+    public function testListenStoppingOnTheLastEventCommits(): void
+    {
+        $tokens = [];
+        $stream = new EventStream(self::playback([
+            ['data' => [self::event('1')], 'sync' => 's2', 'has_more' => false],
+        ], $tokens), 's1');
+
+        $stream->listen(fn () => false);
+
+        $this->assertSame('s2', $stream->getSyncToken());
+    }
+
+    public function testEmptyPollsCommitOnTheirOwnOnlyWhenNothingAwaitsCommit(): void
+    {
+        $tokens = [];
+        $stream = new EventStream(self::playback([
+            ['data' => [], 'sync' => 's2', 'has_more' => false],
+            ['data' => [self::event('1')], 'sync' => 's3', 'has_more' => false],
+            ['data' => [], 'sync' => 's4', 'has_more' => false],
+        ], $tokens), 's1');
+
+        $stream->poll();
+        $this->assertSame('s2', $stream->getSyncToken());
+
+        $stream->poll();
+        $stream->poll();
+        $this->assertSame('s2', $stream->getSyncToken(), 'event 1 is still unacknowledged');
+
+        $stream->commit();
+        $this->assertSame('s4', $stream->getSyncToken());
+    }
+
+    public function testCommitRefusesWhilePendingEventsRemain(): void
+    {
+        $tokens = [];
+        $stream = new EventStream(self::playback([
+            ['data' => [self::event('1'), self::event('2')], 'sync' => 's2', 'has_more' => false],
+        ], $tokens), 's1');
+        $stream->listen(fn () => false);
+
+        $this->expectException(LogicException::class);
+        $stream->commit();
+    }
+
+    public function testFetchedEventsSurviveAFailureLaterInThePoll(): void
+    {
+        $tokens = [];
+        $stream = new EventStream(self::playback([
+            ['data' => [self::event('1')], 'sync' => 's2', 'has_more' => true],
+            new ApiException('Server error', 500),
+            ['data' => [self::event('2')], 'sync' => 's3', 'has_more' => false],
+        ], $tokens), 's1');
+
+        try {
+            $stream->poll();
+            $this->fail('Expected ApiException');
+        } catch (ApiException) {
+            $this->addToAssertionCount(1);
+        }
+
+        $events = $stream->poll();
+        $this->assertSame(['1', '2'], array_map(fn ($e) => $e['resource']['gid'], $events));
+        $this->assertSame(['s1', 's2', 's2'], $tokens);
     }
 }

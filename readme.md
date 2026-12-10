@@ -581,16 +581,24 @@ a token, later polls return what happened since, `has_more` is followed, and an 
 $stream = $client->events()->stream($projectGid, $savedSyncToken);
 $stream->onSyncToken(fn (string $token) => file_put_contents('sync-token.txt', $token));
 
-// Once
+// Once: process the events, then commit them
 foreach ($stream->poll() as $event) {
     handle($event);
 }
+$stream->commit();
 
-// Or continuously: poll every 30 seconds until the handler returns false
+// Or continuously: poll every 30 seconds until the handler returns false; each poll is committed once all
+// of its events were handled
 $stream->listen(function (array $event) {
     echo $event['action'], ' ', $event['resource']['resource_type'], PHP_EOL;
 }, intervalSeconds: 30);
 ```
+
+Delivery is at least once. The token passed to `onSyncToken` (and returned by `getSyncToken()`) only moves past
+events once they are committed, so a run that stops part-way, whether a handler throws or the process dies, leaves
+the saved token before the unprocessed events and the next run receives them again. Handlers should therefore
+tolerate duplicates. One poll follows `has_more` for at most `EventStream::MAX_PAGES_PER_POLL` (1000) pages; the
+rest comes with the next poll.
 
 `workspaceStream($workspaceGid)` does the same for workspace events (service accounts in Enterprise+ domains). For
 push delivery instead of polling, use `webhooks()` together with the webhook verification helpers.
