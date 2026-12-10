@@ -101,7 +101,8 @@ abstract class BaseApiService
      * @param array $options Query options for every page (opt_fields, filters...). `limit` defaults to 100.
      * @param int|null $maxItems Stop after this many items. Null for no limit.
      * @return Paginator
-     * @throws InvalidArgumentException If the method does not exist or does not take $options and $responseType.
+     * @throws InvalidArgumentException If the method does not exist or does not take $options and $responseType,
+     *                                  or if $arguments do not match the parameters before $options.
      */
     public function paginate(
         string $method,
@@ -128,6 +129,8 @@ abstract class BaseApiService
             ));
         }
 
+        $this->validatePaginateArguments($reflection, $arguments);
+
         return new Paginator(
             fn (array $pageOptions): array => $this->{$method}(
                 ...$arguments,
@@ -137,6 +140,61 @@ abstract class BaseApiService
             $options,
             $maxItems
         );
+    }
+
+    /**
+     * Check that paginate()'s $arguments fill exactly the parameters before $options, so a mistake is reported
+     * when paginate() is called rather than as a PHP Error on the first page.
+     *
+     * @throws InvalidArgumentException
+     */
+    private function validatePaginateArguments(ReflectionMethod $reflection, array $arguments): void
+    {
+        $leading = [];
+        foreach ($reflection->getParameters() as $parameter) {
+            if ($parameter->getName() === 'options') {
+                break;
+            }
+            $leading[] = $parameter;
+        }
+        $leadingNames = array_map(fn ($parameter) => $parameter->getName(), $leading);
+        $where = static::class . '::' . $reflection->getName() . '()';
+
+        $positional = array_filter($arguments, 'is_int', ARRAY_FILTER_USE_KEY);
+        $named = array_diff_key($arguments, $positional);
+
+        if (count($positional) > count($leading)) {
+            throw new InvalidArgumentException(sprintf(
+                '%s takes %d argument(s) before $options (%s), but paginate() was given %d. Pass query options '
+                . 'as paginate()\'s third argument.',
+                $where,
+                count($leading),
+                $leading === [] ? 'none' : '$' . implode(', $', $leadingNames),
+                count($positional)
+            ));
+        }
+
+        foreach (array_keys($named) as $name) {
+            if (!in_array($name, $leadingNames, true)) {
+                throw new InvalidArgumentException(sprintf(
+                    'paginate() cannot pass the named argument $%s to %s; only parameters before $options can be '
+                    . 'given.',
+                    $name,
+                    $where
+                ));
+            }
+        }
+
+        foreach ($leading as $position => $parameter) {
+            $given = $position < count($positional) || array_key_exists($parameter->getName(), $named);
+            if (!$given && !$parameter->isOptional()) {
+                throw new InvalidArgumentException(sprintf(
+                    '%s requires $%s; pass it in paginate()\'s $arguments.',
+                    $where,
+                    $parameter->getName()
+                ));
+            }
+        }
     }
 
     /**

@@ -264,4 +264,39 @@ class PaginatorTest extends TestCase
         $this->expectException(UnexpectedValueException::class);
         $paginator->toArray();
     }
+
+    public function testServicePaginateRejectsTooManyArguments(): void
+    {
+        $tasks = new TaskApiService((new MockAsana())->client);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('takes 1 argument(s) before $options ($projectGid), but paginate() was given 2');
+        $tasks->paginate('getTasksByProject', ['9', ['opt_fields' => 'name']]);
+    }
+
+    public function testServicePaginateRejectsMissingRequiredArguments(): void
+    {
+        $tasks = new TaskApiService((new MockAsana())->client);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('requires $projectGid');
+        $tasks->paginate('getTasksByProject');
+    }
+
+    public function testServicePaginateRejectsNamedOptions(): void
+    {
+        $tasks = new TaskApiService((new MockAsana())->client);
+
+        $this->expectException(InvalidArgumentException::class);
+        $tasks->paginate('getTasksByProject', ['projectGid' => '9', 'options' => []]);
+    }
+
+    public function testServicePaginateAcceptsNamedLeadingArguments(): void
+    {
+        $mock = new MockAsana([MockAsana::json(200, ['data' => [['gid' => '1']], 'next_page' => null])]);
+        $projects = new ProjectApiService($mock->client);
+
+        $this->assertCount(1, $projects->paginate('getProjects', ['team' => '3'])->toArray());
+        $this->assertSame(['limit' => '100', 'team' => '3'], $mock->query(0));
+    }
 }
