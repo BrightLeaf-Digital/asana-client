@@ -49,7 +49,7 @@ try {
         echo '<li><a href="' . htmlspecialchars($href) . '">' . htmlspecialchars($task['name']) . '</a></li>';
     }
     echo '</ol>';
-    $project = $asanaClient->projects()->getProject($_GET['project'], ['opt_fields' => 'workspace.gid'])['data'];
+    $project = $asanaClient->projects()->getProject($_GET['project'], ['opt_fields' => 'workspace.gid']);
     $workspace = $project['workspace']['gid'];
 
     if (isset($nextPage['offset'])) {
