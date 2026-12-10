@@ -3,6 +3,7 @@
 namespace BrightleafDigital\Tests\Api;
 
 use BrightleafDigital\Api\CustomFieldApiService;
+use BrightleafDigital\Exceptions\ValidationException;
 use BrightleafDigital\Http\HttpClientInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -254,13 +255,13 @@ class CustomFieldApiServiceTest extends TestCase
             ->method('request')
             ->with(
                 'PUT',
-                'custom_fields/12345/enum_options/67890',
+                'enum_options/67890',
                 ['json' => ['data' => $data], 'query' => []],
                 HttpClientInterface::RESPONSE_DATA
             )
             ->willReturn([]);
 
-        $this->service->updateEnumOption('12345', '67890', $data);
+        $this->service->updateEnumOption('67890', $data);
     }
 
     /**
@@ -274,13 +275,24 @@ class CustomFieldApiServiceTest extends TestCase
             ->method('request')
             ->with(
                 'PUT',
-                'custom_fields/12345/enum_options/67890',
+                'enum_options/67890',
                 ['json' => ['data' => $data], 'query' => []],
                 HttpClientInterface::RESPONSE_DATA
             )
             ->willReturn([]);
 
-        $this->service->updateEnumOption('12345', '67890', $data);
+        $this->service->updateEnumOption('67890', $data);
+    }
+
+    /**
+     * Test updateEnumOption validates the enum option GID.
+     */
+    public function testUpdateEnumOptionValidatesGid(): void
+    {
+        $this->mockClient->expects($this->never())->method('request');
+
+        $this->expectException(ValidationException::class);
+        $this->service->updateEnumOption('', ['name' => 'x']);
     }
 
     /**

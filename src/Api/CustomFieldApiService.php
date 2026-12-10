@@ -419,12 +419,10 @@ class CustomFieldApiService extends BaseApiService
 
     /**
      * Update an enum option
-     * PUT /custom_fields/{custom_field_gid}/enum_options/{enum_option_gid}
+     * PUT /enum_options/{enum_option_gid}
      * Updates an existing enum option. Enum custom fields require at least one enabled option.
      * API Documentation: https://developers.asana.com/reference/updateenumoption
      *
-     * @param string $customFieldGid The globally unique identifier for the custom field.
-     *                               Example: "12345"
      * @param string $enumOptionGid The globally unique identifier for the enum option.
      *                              Example: "67890"
      * @param array $data Data for updating the enum option:
@@ -463,18 +461,16 @@ class CustomFieldApiService extends BaseApiService
      * @throws ValidationException
      */
     public function updateEnumOption(
-        string $customFieldGid,
         string $enumOptionGid,
         array $data,
         array $options = [],
         int $responseType = HttpClientInterface::RESPONSE_DATA
     ): array {
-        $this->validateGid($customFieldGid, 'Custom field GID');
         $this->validateGid($enumOptionGid, 'Enum option GID');
 
         return $this->client->request(
             'PUT',
-            "custom_fields/$customFieldGid/enum_options/$enumOptionGid",
+            "enum_options/$enumOptionGid",
             ['json' => ['data' => $data], 'query' => $options],
             $responseType
         );
