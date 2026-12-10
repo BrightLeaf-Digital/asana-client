@@ -11,6 +11,10 @@ This document outlines testing enhancements needed for the Asana Client PHP libr
 
 ## 1. Add integration tests
 
+> **Status: not planned.** No Asana sandbox account is available for this project, and sandbox accounts expire after
+> a year. The HTTP client, pagination, batch, async and event-stream behaviour is instead covered by unit tests that run
+> the real `AsanaApiClient` over Guzzle's `MockHandler` (see `tests/Support/MockAsana.php`).
+
 ### Problem Statement
 The library lacks integration tests that verify its behavior against the actual Asana API. This means that while individual components might work correctly in isolation, there's no guarantee they work correctly together or with the real API.
 

@@ -31,13 +31,9 @@ This document provides a comprehensive analysis of all improvement tasks for the
 12. ~~**[Expand API coverage](feature-additions.md#6-support-full-api-coverage)** (Features) — Completed~~
 
 ### Phase 3: Enhanced Functionality (Medium Priority - Medium Term)
-13. **[Implement request batching helpers](performance-improvements.md#1-implement-request-batching)** (Performance)
-   - Impact: High | Difficulty: High
-   - Note: Batch API service now available; high-level helper methods/patterns still needed
+~~13. **[Implement request batching helpers](performance-improvements.md#1-implement-request-batching)** (Performance) — Completed~~
 
-14. **[Implement cursor-based pagination helpers](feature-additions.md#2-implement-cursor-based-pagination-helpers)** (Features)
-   - Impact: Medium | Difficulty: Medium
-   - Improves handling of large datasets
+~~14. **[Implement cursor-based pagination helpers](feature-additions.md#2-implement-cursor-based-pagination-helpers)** (Features) — Completed~~
 
 ### Phase 4: Developer Experience (Medium Priority - Medium Term)
 ~~15. **Add Composer scripts for common tasks** (Build & Deployment)~~
@@ -48,35 +44,25 @@ This document provides a comprehensive analysis of all improvement tasks for the
 ~~17. **Create changelog and versioning documentation** (Documentation) — Completed~~
     ~~- CHANGELOG.md exists in repository root~~
 
-18. **[Separate configuration from implementation](code-architecture-improvements.md#2-separate-configuration-from-implementation)** (Code Architecture)
-   - Impact: Medium | Difficulty: Medium
-   - Improves flexibility and customization
+~~18. **[Separate configuration from implementation](code-architecture-improvements.md#2-separate-configuration-from-implementation)** (Code Architecture) — Completed~~
 
 ### Phase 5: Advanced Features (Lower Priority - Long Term)
-19. **[Optimize HTTP client configuration](performance-improvements.md#2-optimize-http-client-configuration)** (Performance)
-    - Impact: Medium | Difficulty: Medium
-    - Performance optimization for high-load scenarios
+~~19. **[Optimize HTTP client configuration](performance-improvements.md#2-optimize-http-client-configuration)** (Performance) — Completed~~
 
 ~~20. **Implement semantic versioning** (Build & Deployment)~~
 
 ~~21. **Implement automated release process** (Build & Deployment)~~
 
-22. **[Create model classes for Asana resources](feature-additions.md#3-create-model-classes-for-asana-resources)** (Features)
-    - Impact: Medium | Difficulty: High
-    - Improves type safety and developer experience
+~~22. **[Create model classes for Asana resources](feature-additions.md#3-create-model-classes-for-asana-resources)** (Features) — Completed (opt-in)~~
 
-23. **[Add event subscription management](feature-additions.md#4-add-event-subscription-management)** (Features)
-    - Impact: Medium | Difficulty: High
-    - Advanced real-time functionality
+~~23. **[Add event subscription management](feature-additions.md#4-add-event-subscription-management)** (Features) — Completed~~
 
-24. **[Implement asynchronous requests](performance-improvements.md#3-implement-asynchronous-requests)** (Performance)
-    - Impact: Medium | Difficulty: High
-    - Advanced performance optimization
+~~24. **[Implement asynchronous requests](performance-improvements.md#3-implement-asynchronous-requests)** (Performance) — Completed~~
 
 25. **[Add integration tests](testing-improvements.md#1-add-integration-tests)** (Testing)
     - Impact: High | Difficulty: High
-    - **Feasibility Assessment Required**: Sandbox accounts are not automatically available and have a 1-year duration limitation.
-    - Status: Deferred until after core services expansion is complete.
+    - Status: Not planned. No Asana sandbox account is available for this project, and sandbox accounts expire after a year.
+      Behaviour is covered by unit tests that drive the real HTTP client through Guzzle's `MockHandler`.
 
 ## 🔍 Difficulty Breakdown
 
@@ -96,38 +82,39 @@ This document provides a comprehensive analysis of all improvement tasks for the
 - ~~**Increase test coverage for API service classes** - Follows testing patterns — Completed~~
 - ~~**Refactor error handling to be more consistent** - Standard exception patterns — Completed~~
 - ~~**Refactor API service classes to reduce duplication** - Standard inheritance patterns~~
-- **Implement cursor-based pagination helpers** - Iterator patterns
-- **Separate configuration from implementation** - Configuration class patterns
-- **Optimize HTTP client configuration** - HTTP client tuning
+- ~~**Implement cursor-based pagination helpers** - Iterator patterns — Completed~~
+- ~~**Separate configuration from implementation** - Configuration class patterns — Completed~~
+- ~~**Optimize HTTP client configuration** - HTTP client tuning — Completed~~
 
 ### High Complexity (Major Effort)
 - ~~**Implement interfaces for all major components** - Comprehensive design and refactoring~~
 - ~~**Implement proper service container/dependency injection** - Complex architectural changes~~
 - ~~**Add webhook security verification** - Implementation of HMAC signature validation — Completed~~
-- **Implement request batching** - Complex API endpoint understanding (Batch API service added; high-level helper patterns needed)
-- **Add integration tests** - Test environment setup, real API handling
+- ~~**Implement request batching** - Complex API endpoint understanding — Completed~~
+- **Add integration tests** - Test environment setup, real API handling (not planned: no sandbox)
 - ~~**Support full API coverage** - Numerous API service classes (Completed)~~
-- **Create model classes for Asana resources** - Complex resource relationships
-- **Add event subscription management** - Event-driven patterns, sync tokens
-- **Implement asynchronous requests** - Complex async programming patterns
+- ~~**Create model classes for Asana resources** - Complex resource relationships — Completed~~
+- ~~**Add event subscription management** - Event-driven patterns, sync tokens — Completed~~
+- ~~**Implement asynchronous requests** - Complex async programming patterns — Completed~~
 
 ## 🧩 Groupings
 
 ### 🔧 Architecture Improvements (Code Quality & Maintainability)
-- Separate configuration from implementation
+- ~~Separate configuration from implementation — Completed~~
 
 ### ⚡ Performance Enhancements (Optimization)
-- Optimize HTTP client configuration
-- Implement asynchronous requests
+- ~~Implement request batching helpers — Completed~~
+- ~~Optimize HTTP client configuration — Completed~~
+- ~~Implement asynchronous requests — Completed~~
 
 ### 🎯 Feature Completeness (API Coverage)
-- **Implement cursor-based pagination helpers**
+- ~~**Implement cursor-based pagination helpers** — Completed~~
 - ~~**Support full API coverage** — Completed~~
-- **Create model classes for Asana resources**
-- **Add event subscription management**
+- ~~**Create model classes for Asana resources** — Completed~~
+- ~~**Add event subscription management** — Completed~~
 
 ### 🧪 Quality Assurance (Testing & Validation)
-- Add integration tests
+- Add integration tests (not planned: no sandbox)
 
 ## ⚠️ Dependencies and Blockers
 
@@ -145,12 +132,11 @@ This document provides a comprehensive analysis of all improvement tasks for the
 - ~~**Interfaces** → **Dependency Injection** → **Service Container**~~
 - ~~**Base Service Classes**~~ → **API Coverage Expansion**
 - ~~**CI/CD** → **Automated Testing** → **Automated Releases**~~
-- ~~**Error Handling** → **Production Readiness**~~
-- **API Coverage Expansion** → **Integration Tests** (Phase 5)
+- ~~**API Coverage Expansion**~~ → **Integration Tests** (Phase 5, not planned: no sandbox)
 
 ### Potential Blockers
 - **API Documentation Access**: Full API coverage requires comprehensive understanding of Asana API specification
-- **Test Environment**: Integration tests require access to Asana test accounts or sandbox
+- **Test Environment**: Integration tests require access to Asana test accounts or sandbox. None is available, so integration tests are not planned.
 - **Breaking Changes**: Interface implementation may require breaking changes to existing API
 - **Resource Constraints**: High-complexity items require significant development time
 
@@ -173,11 +159,15 @@ This document provides a comprehensive analysis of all improvement tasks for the
 ### Feature Phase
 - ✅ Webhook support (HMAC verification and signature validation implemented)
 - ✅ Full API endpoint coverage (Completed)
-- 🔄 Pagination helpers (pending implementation)
-- 🔄 Model classes (pending implementation)
+- ✅ Pagination helpers (`Paginator`, `paginate()` on every service)
+- ✅ Model classes (opt-in models with `ModelFactory`)
+- ✅ Batch helpers (`BatchRequest` builder with automatic chunking)
+- ✅ Event streams (`EventStream` with sync-token management)
+- ✅ Asynchronous requests (`requestAsync()`, `async()` on every service)
+- ✅ Configurable HTTP client (`AsanaClientConfig`)
 
 ### Quality Phase
-- 🔄 Integration tests (Moved to Phase 5; pending feasibility assessment)
+- ⛔ Integration tests (not planned: no Asana sandbox available)
 - 🔄 Performance benchmarks (pending implementation)
 - ✅ Documentation (Contributing/Changelog) complete
 
