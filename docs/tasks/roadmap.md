@@ -59,10 +59,7 @@ This document provides a comprehensive analysis of all improvement tasks for the
 
 ~~24. **[Implement asynchronous requests](performance-improvements.md#3-implement-asynchronous-requests)** (Performance) — Completed~~
 
-25. **[Add integration tests](testing-improvements.md#1-add-integration-tests)** (Testing)
-    - Impact: High | Difficulty: High
-    - Status: Not planned. No Asana sandbox account is available for this project, and sandbox accounts expire after a year.
-      Behaviour is covered by unit tests that drive the real HTTP client through Guzzle's `MockHandler`.
+~~25. **[Add integration tests](testing-improvements.md#1-add-integration-tests)** (Testing) — Completed as an opt-in live suite~~
 
 ## 🔍 Difficulty Breakdown
 
@@ -91,7 +88,7 @@ This document provides a comprehensive analysis of all improvement tasks for the
 - ~~**Implement proper service container/dependency injection** - Complex architectural changes~~
 - ~~**Add webhook security verification** - Implementation of HMAC signature validation — Completed~~
 - ~~**Implement request batching** - Complex API endpoint understanding — Completed~~
-- **Add integration tests** - Test environment setup, real API handling (not planned: no sandbox)
+- ~~**Add integration tests** - Test environment setup, real API handling — Completed as an opt-in live suite~~
 - ~~**Support full API coverage** - Numerous API service classes (Completed)~~
 - ~~**Create model classes for Asana resources** - Complex resource relationships — Completed~~
 - ~~**Add event subscription management** - Event-driven patterns, sync tokens — Completed~~
@@ -114,7 +111,7 @@ This document provides a comprehensive analysis of all improvement tasks for the
 - ~~**Add event subscription management** — Completed~~
 
 ### 🧪 Quality Assurance (Testing & Validation)
-- Add integration tests (not planned: no sandbox)
+- ~~Add integration tests — Completed as an opt-in live suite (`composer test:live`)~~
 
 ## ⚠️ Dependencies and Blockers
 
@@ -132,11 +129,11 @@ This document provides a comprehensive analysis of all improvement tasks for the
 - ~~**Interfaces** → **Dependency Injection** → **Service Container**~~
 - ~~**Base Service Classes**~~ → **API Coverage Expansion**
 - ~~**CI/CD** → **Automated Testing** → **Automated Releases**~~
-- ~~**API Coverage Expansion**~~ → **Integration Tests** (Phase 5, not planned: no sandbox)
+- ~~**API Coverage Expansion** → **Integration Tests**~~
 
 ### Potential Blockers
 - **API Documentation Access**: Full API coverage requires comprehensive understanding of Asana API specification
-- **Test Environment**: Integration tests require access to Asana test accounts or sandbox. None is available, so integration tests are not planned.
+- **Test Environment**: There is no Asana sandbox, so the live suite runs against a real workspace, touching only objects it creates.
 - **Breaking Changes**: Interface implementation may require breaking changes to existing API
 - **Resource Constraints**: High-complexity items require significant development time
 
@@ -167,7 +164,7 @@ This document provides a comprehensive analysis of all improvement tasks for the
 - ✅ Configurable HTTP client (`AsanaClientConfig`)
 
 ### Quality Phase
-- ⛔ Integration tests (not planned: no Asana sandbox available)
+- ✅ Integration tests: opt-in live suite against the real API (`composer test:live`), outside CI
 - ✅ Documentation (Contributing/Changelog) complete
 
 ---

@@ -1,8 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<phpunit bootstrap="vendor/autoload.php" colors="true">
+<!--
+  "unit" is the default suite: composer test, composer check and CI run only it.
+  "live" talks to the real Asana API with the examples' connection; run it explicitly with
+  `composer test:live` (see tests/Live/LiveTestCase.php).
+-->
+<phpunit bootstrap="vendor/autoload.php" colors="true" defaultTestSuite="unit">
   <testsuites>
-    <testsuite name="Test Suite">
+    <testsuite name="unit">
       <directory>tests</directory>
+      <exclude>tests/Live</exclude>
+    </testsuite>
+    <testsuite name="live">
+      <directory>tests/Live</directory>
     </testsuite>
   </testsuites>
   <groups>

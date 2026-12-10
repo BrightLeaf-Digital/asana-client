@@ -11,9 +11,12 @@ This document outlines testing enhancements needed for the Asana Client PHP libr
 
 ## 1. Add integration tests
 
-> **Status: not planned.** No Asana sandbox account is available for this project, and sandbox accounts expire after
-> a year. The HTTP client, pagination, batch, async and event-stream behaviour is instead covered by unit tests that run
-> the real `AsanaApiClient` over Guzzle's `MockHandler` (see `tests/Support/MockAsana.php`).
+> **Status: done, as an opt-in live suite.** There is no Asana sandbox for this project, so `tests/Live` runs against
+> a real workspace with the connection the examples use (`examples/.env` and `examples/token.json`). It only touches
+> objects it creates, names them `asana-client live test ...` and deletes them in tearDown, and skips cleanly without
+> credentials. Run it with `composer test:live`; `composer test`, `composer check` and CI never do. See CONTRIBUTING.md.
+> Day-to-day behaviour stays covered by unit tests that run the real `AsanaApiClient` over Guzzle's `MockHandler` (see
+> `tests/Support/MockAsana.php`). The sketch below is the original proposal.
 
 ### Problem Statement
 The library lacks integration tests that verify its behavior against the actual Asana API. This means that while individual components might work correctly in isolation, there's no guarantee they work correctly together or with the real API.

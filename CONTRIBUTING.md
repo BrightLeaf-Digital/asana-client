@@ -83,6 +83,30 @@ All new features and bug fixes should include tests. This project uses PHPUnit f
   ./vendor/bin/phpunit --filter=methodName tests/path/to/TestFile.php
   ```
 
+These run the default `unit` suite, which never calls Asana.
+
+### Live tests against the real Asana API
+
+`tests/Live` is a separate, opt-in suite that makes real round trips: projects, sections, tasks, subtasks, tags,
+comments and reactions, attachments, custom fields and enum options, pagination, batch, async and event streams. It is
+never run by `composer test`, `composer check` or CI.
+
+1. Set up the examples (`examples/.env` with `ASANA_CLIENT_ID`, `ASANA_CLIENT_SECRET`, `ASANA_REDIRECT_URI` and
+   `SALT`) and sign in through `examples/index.php`, so `examples/token.json` holds a token. The suite loads both
+   files exactly as the examples do and saves refreshed tokens to the same file, so that file must be writable by
+   the user running the tests.
+2. If the account has more than one workspace, set `ASANA_LIVE_WORKSPACE_GID` (in the environment or
+   `examples/.env`) to the workspace the suite may use.
+3. Run:
+   ```bash
+   composer test:live
+   ```
+
+The suite only touches objects it creates. They are named `asana-client live test ...` and deleted in tearDown,
+even when a test fails. Without credentials every test is skipped; features the workspace's plan does not allow
+(HTTP 402/403) are skipped with a message. `ASANA_LIVE_EXAMPLES_DIR` points it at another directory holding `.env` and
+`token.json`.
+
 ### Writing Tests
 
 - Unit tests should be placed under the `tests` directory following the PSR-4 namespace structure mirroring `src/`
