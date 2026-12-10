@@ -2006,8 +2006,8 @@ class TaskApiService extends BaseApiService
     /**
      * Get overdue tasks in a workspace.
      * GET /workspaces/{workspace_gid}/tasks/search
-     * Retrieves tasks that are past their due date (`due_on.before`) and are not completed.
-     * This is useful for identifying tasks that have missed their deadlines.
+     * Retrieves tasks whose due date is before today (`due_on.before`) and that are not completed.
+     * This is useful for identifying tasks that have missed their deadlines. Task search needs a paid Asana plan.
      * API Documentation: https://developers.asana.com/reference/searchtasksforworkspace
      *
      * @param string $workspaceGid The unique global ID of the workspace to search in.
@@ -2065,12 +2065,15 @@ class TaskApiService extends BaseApiService
     ): array {
         $this->validateGid($workspaceGid, 'Workspace GID');
 
-        $options['due_on.before'] = date('c'); // Include tasks with a due date before now (ISO 8601 format)
-        $options['completed'] = false; // Exclude completed tasks
+        // The search endpoint takes a plain date here (yyyy-mm-dd) and rejects a timestamp, so "overdue" means due
+        // before today.
+        $options['due_on.before'] = date('Y-m-d');
+        // Sent as text: a PHP false would be encoded as 0 in the query string.
+        $options['completed'] = 'false';
 
-        // If an assignee is provided, filter tasks only for that user
+        // If assignees are given, only their tasks; the search endpoint takes a comma-separated list.
         if ($assigneeGids) {
-            $options['assignee.any'] = $assigneeGids; // Asana supports `assignee.any` for multiple users
+            $options['assignee.any'] = implode(',', $assigneeGids);
         }
 
         // Ensure any other search filters are properly merged into the options array

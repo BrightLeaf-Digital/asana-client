@@ -568,4 +568,42 @@ class TaskApiServiceTest extends TestCase
 
         $this->service->unlinkDependentsFromTask($taskGid, $data);
     }
+
+    public function testGetOverdueTasksSendsFiltersTheSearchEndpointAccepts(): void
+    {
+        $this->mockClient->expects($this->once())
+            ->method('request')
+            ->with(
+                'GET',
+                'workspaces/12345/tasks/search',
+                $this->callback(function (array $options): bool {
+                    $query = $options['query'];
+                    // A plain date, the text "false" and a comma-separated list: Asana rejects a timestamp, and
+                    // a PHP false or array would be encoded as 0 and assignee.any[0].
+                    return $query['due_on.before'] === date('Y-m-d')
+                        && $query['completed'] === 'false'
+                        && $query['assignee.any'] === '111,222'
+                        && $query['opt_fields'] === 'name';
+                }),
+                HttpClientInterface::RESPONSE_DATA
+            )
+            ->willReturn([]);
+
+        $this->service->getOverdueTasks('12345', ['111', '222'], ['opt_fields' => 'name']);
+    }
+
+    public function testGetOverdueTasksWithoutAssigneesOmitsTheAssigneeFilter(): void
+    {
+        $this->mockClient->expects($this->once())
+            ->method('request')
+            ->with(
+                'GET',
+                'workspaces/12345/tasks/search',
+                $this->callback(fn (array $options): bool => !array_key_exists('assignee.any', $options['query'])),
+                HttpClientInterface::RESPONSE_DATA
+            )
+            ->willReturn([]);
+
+        $this->service->getOverdueTasks('12345');
+    }
 }
