@@ -158,7 +158,7 @@ This document provides a comprehensive analysis of all improvement tasks for the
 
 ### Feature Phase
 - ✅ Webhook support (HMAC verification and signature validation implemented)
-- ✅ Full API endpoint coverage (Completed)
+- ✅ Full API endpoint coverage: every operation in Asana's OpenAPI spec except Asana Command (early access) and the deprecated `getCustomFieldSettingsForTableLegacy`, enforced by `tests/Coverage/ApiCoverageTest.php` and a weekly spec-drift check
 - ✅ Pagination helpers (`Paginator`, `paginate()` on every service)
 - ✅ Model classes (opt-in models with `ModelFactory`)
 - ✅ Batch helpers (`BatchRequest` builder with automatic chunking)

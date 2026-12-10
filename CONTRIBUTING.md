@@ -187,6 +187,30 @@ compliance. See the [OpenAPI specification here](https://github.com/Asana/openap
 - Confirm endpoint paths, required fields, and response structures
 - Note any deviations or limitations in your pull request description
 
+### API coverage check
+
+`tests/Coverage/ApiCoverageTest.php` (part of the normal suite) calls every public service method against a request
+recorder and checks that each operation in `tests/Coverage/asana-operations.json` is implemented, or allow-listed in
+`tests/Coverage/CoverageReport.php` with a reason, and that every request a service makes is a spec operation. That
+JSON file is generated from Asana's spec and names the spec commit it came from.
+
+To bring it up to date, keep a clone of the spec in `docs/openapi` (gitignored):
+
+```bash
+git clone https://github.com/Asana/openapi.git docs/openapi   # once
+composer spec:coverage
+```
+
+`composer spec:coverage` fetches and fast-forwards `docs/openapi`, regenerates `asana-operations.json` from
+`defs/asana_oas.yaml`, and runs the comparison. It refuses to report the library as covered when the clone is
+missing or behind `origin/master`, and, with `-- --check`, when the committed list does not match the spec instead of
+rewriting it. Commit the regenerated list together with the services or allow-list entries for any new operations.
+If a new service method cannot be called with generated arguments, give it a fixture in
+`tests/Coverage/ServiceRecorder.php`.
+
+The scheduled "Asana spec drift" workflow runs the same check against a fresh clone every week; it never runs on pull
+requests.
+
 ## Versioning
 
 This project follows Semantic Versioning. When proposing changes, consider whether they are:

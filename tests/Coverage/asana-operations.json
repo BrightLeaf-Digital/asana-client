@@ -1,0 +1,2257 @@
+{
+    "source": "https://github.com/Asana/openapi.git defs/asana_oas.yaml",
+    "commit": "d6bd1ee0cdf179faaf2a1def5100da13f9683aff",
+    "commit_date": "2026-12-10T10:11:10Z",
+    "operations": [
+        {
+            "operationId": "getAccessRequests",
+            "method": "GET",
+            "path": "/access_requests",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createAccessRequest",
+            "method": "POST",
+            "path": "/access_requests",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "approveAccessRequest",
+            "method": "POST",
+            "path": "/access_requests/{access_request_gid}/approve",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "rejectAccessRequest",
+            "method": "POST",
+            "path": "/access_requests/{access_request_gid}/reject",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getAgent",
+            "method": "GET",
+            "path": "/agents/{agent_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getAllocations",
+            "method": "GET",
+            "path": "/allocations",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createAllocation",
+            "method": "POST",
+            "path": "/allocations",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteAllocation",
+            "method": "DELETE",
+            "path": "/allocations/{allocation_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getAllocation",
+            "method": "GET",
+            "path": "/allocations/{allocation_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateAllocation",
+            "method": "PUT",
+            "path": "/allocations/{allocation_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getAttachmentsForObject",
+            "method": "GET",
+            "path": "/attachments",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createAttachmentForObject",
+            "method": "POST",
+            "path": "/attachments",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteAttachment",
+            "method": "DELETE",
+            "path": "/attachments/{attachment_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getAttachment",
+            "method": "GET",
+            "path": "/attachments/{attachment_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createBatchRequest",
+            "method": "POST",
+            "path": "/batch",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getBudgets",
+            "method": "GET",
+            "path": "/budgets",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createBudget",
+            "method": "POST",
+            "path": "/budgets",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteBudget",
+            "method": "DELETE",
+            "path": "/budgets/{budget_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getBudget",
+            "method": "GET",
+            "path": "/budgets/{budget_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateBudget",
+            "method": "PUT",
+            "path": "/budgets/{budget_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createCommandCodingAgentSession",
+            "method": "POST",
+            "path": "/command/coding_agent_sessions",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "getCommandCodingAgentSession",
+            "method": "GET",
+            "path": "/command/coding_agent_sessions/{session_gid}",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "getCommandCodingAgents",
+            "method": "GET",
+            "path": "/command/coding_agents",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "createCommandLabel",
+            "method": "POST",
+            "path": "/command/labels",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "deleteCommandLabel",
+            "method": "DELETE",
+            "path": "/command/labels/{label_gid}",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "getCommandMemberships",
+            "method": "GET",
+            "path": "/command/memberships",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "createCommandMembership",
+            "method": "POST",
+            "path": "/command/memberships",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "deleteCommandMembership",
+            "method": "DELETE",
+            "path": "/command/memberships/{membership_gid}",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "getCommandMembership",
+            "method": "GET",
+            "path": "/command/memberships/{membership_gid}",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "updateCommandMembership",
+            "method": "PUT",
+            "path": "/command/memberships/{membership_gid}",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "getCommandReleases",
+            "method": "GET",
+            "path": "/command/releases",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "createCommandRelease",
+            "method": "POST",
+            "path": "/command/releases",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "deleteCommandRelease",
+            "method": "DELETE",
+            "path": "/command/releases/{release_gid}",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "getCommandRelease",
+            "method": "GET",
+            "path": "/command/releases/{release_gid}",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "updateCommandRelease",
+            "method": "PUT",
+            "path": "/command/releases/{release_gid}",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "addCommandReleaseDependencies",
+            "method": "POST",
+            "path": "/command/releases/{release_gid}/dependencies/add",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "removeCommandReleaseDependencies",
+            "method": "POST",
+            "path": "/command/releases/{release_gid}/dependencies/remove",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "addCommandReleaseDependents",
+            "method": "POST",
+            "path": "/command/releases/{release_gid}/dependents/add",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "removeCommandReleaseDependents",
+            "method": "POST",
+            "path": "/command/releases/{release_gid}/dependents/remove",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "addCommandReleaseTeamspaces",
+            "method": "POST",
+            "path": "/command/releases/{release_gid}/teamspaces/add",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "removeCommandReleaseTeamspaces",
+            "method": "POST",
+            "path": "/command/releases/{release_gid}/teamspaces/remove",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "getCommandReleaseTickets",
+            "method": "GET",
+            "path": "/command/releases/{release_gid}/tickets",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "addCommandReleaseTickets",
+            "method": "POST",
+            "path": "/command/releases/{release_gid}/tickets/add",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "removeCommandReleaseTickets",
+            "method": "POST",
+            "path": "/command/releases/{release_gid}/tickets/remove",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "getCommandTeamspaces",
+            "method": "GET",
+            "path": "/command/teamspaces",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "createCommandTeamspace",
+            "method": "POST",
+            "path": "/command/teamspaces",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "deleteCommandTeamspace",
+            "method": "DELETE",
+            "path": "/command/teamspaces/{teamspace_gid}",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "getCommandTeamspace",
+            "method": "GET",
+            "path": "/command/teamspaces/{teamspace_gid}",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "updateCommandTeamspace",
+            "method": "PUT",
+            "path": "/command/teamspaces/{teamspace_gid}",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "getCommandTeamspaceTickets",
+            "method": "GET",
+            "path": "/command/teamspaces/{teamspace_gid}/tickets",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "createCommandTicket",
+            "method": "POST",
+            "path": "/command/tickets",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "deleteCommandTicket",
+            "method": "DELETE",
+            "path": "/command/tickets/{ticket_gid}",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "getCommandTicket",
+            "method": "GET",
+            "path": "/command/tickets/{ticket_gid}",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "updateCommandTicket",
+            "method": "PUT",
+            "path": "/command/tickets/{ticket_gid}",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "addCommandTicketLabels",
+            "method": "POST",
+            "path": "/command/tickets/{ticket_gid}/labels/add",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "removeCommandTicketLabels",
+            "method": "POST",
+            "path": "/command/tickets/{ticket_gid}/labels/remove",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "createCommandTodo",
+            "method": "POST",
+            "path": "/command/tickets/{ticket_gid}/todos",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "deleteCommandTodo",
+            "method": "DELETE",
+            "path": "/command/todos/{todo_gid}",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "getCommandTodo",
+            "method": "GET",
+            "path": "/command/todos/{todo_gid}",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "updateCommandTodo",
+            "method": "PUT",
+            "path": "/command/todos/{todo_gid}",
+            "deprecated": false,
+            "command": true
+        },
+        {
+            "operationId": "createCustomField",
+            "method": "POST",
+            "path": "/custom_fields",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteCustomField",
+            "method": "DELETE",
+            "path": "/custom_fields/{custom_field_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getCustomField",
+            "method": "GET",
+            "path": "/custom_fields/{custom_field_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateCustomField",
+            "method": "PUT",
+            "path": "/custom_fields/{custom_field_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createEnumOptionForCustomField",
+            "method": "POST",
+            "path": "/custom_fields/{custom_field_gid}/enum_options",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "insertEnumOptionForCustomField",
+            "method": "POST",
+            "path": "/custom_fields/{custom_field_gid}/enum_options/insert",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getCustomTypes",
+            "method": "GET",
+            "path": "/custom_types",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getCustomType",
+            "method": "GET",
+            "path": "/custom_types/{custom_type_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateEnumOption",
+            "method": "PUT",
+            "path": "/enum_options/{enum_option_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getEvents",
+            "method": "GET",
+            "path": "/events",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createGraphExport",
+            "method": "POST",
+            "path": "/exports/graph",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createResourceExport",
+            "method": "POST",
+            "path": "/exports/resource",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getGoalRelationships",
+            "method": "GET",
+            "path": "/goal_relationships",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getGoalRelationship",
+            "method": "GET",
+            "path": "/goal_relationships/{goal_relationship_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateGoalRelationship",
+            "method": "PUT",
+            "path": "/goal_relationships/{goal_relationship_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getGoals",
+            "method": "GET",
+            "path": "/goals",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createGoal",
+            "method": "POST",
+            "path": "/goals",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteGoal",
+            "method": "DELETE",
+            "path": "/goals/{goal_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getGoal",
+            "method": "GET",
+            "path": "/goals/{goal_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateGoal",
+            "method": "PUT",
+            "path": "/goals/{goal_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addCustomFieldSettingForGoal",
+            "method": "POST",
+            "path": "/goals/{goal_gid}/addCustomFieldSetting",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addFollowers",
+            "method": "POST",
+            "path": "/goals/{goal_gid}/addFollowers",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addSupportingRelationship",
+            "method": "POST",
+            "path": "/goals/{goal_gid}/addSupportingRelationship",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getCustomFieldSettingsForGoal",
+            "method": "GET",
+            "path": "/goals/{goal_gid}/custom_field_settings",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getParentGoalsForGoal",
+            "method": "GET",
+            "path": "/goals/{goal_gid}/parentGoals",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "removeCustomFieldSettingForGoal",
+            "method": "POST",
+            "path": "/goals/{goal_gid}/removeCustomFieldSetting",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "removeFollowers",
+            "method": "POST",
+            "path": "/goals/{goal_gid}/removeFollowers",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "removeSupportingRelationship",
+            "method": "POST",
+            "path": "/goals/{goal_gid}/removeSupportingRelationship",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createGoalMetric",
+            "method": "POST",
+            "path": "/goals/{goal_gid}/setMetric",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateGoalMetric",
+            "method": "POST",
+            "path": "/goals/{goal_gid}/setMetricCurrentValue",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getStoriesForGoal",
+            "method": "GET",
+            "path": "/goals/{goal_gid}/stories",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createStoryForGoal",
+            "method": "POST",
+            "path": "/goals/{goal_gid}/stories",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getJob",
+            "method": "GET",
+            "path": "/jobs/{job_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getMemberships",
+            "method": "GET",
+            "path": "/memberships",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createMembership",
+            "method": "POST",
+            "path": "/memberships",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteMembership",
+            "method": "DELETE",
+            "path": "/memberships/{membership_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getMembership",
+            "method": "GET",
+            "path": "/memberships/{membership_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateMembership",
+            "method": "PUT",
+            "path": "/memberships/{membership_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getOooEntries",
+            "method": "GET",
+            "path": "/ooo_entries",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createOooEntry",
+            "method": "POST",
+            "path": "/ooo_entries",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteOooEntry",
+            "method": "DELETE",
+            "path": "/ooo_entries/{ooo_entry_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getOooEntry",
+            "method": "GET",
+            "path": "/ooo_entries/{ooo_entry_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateOooEntry",
+            "method": "PUT",
+            "path": "/ooo_entries/{ooo_entry_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createOrganizationExport",
+            "method": "POST",
+            "path": "/organization_exports",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getOrganizationExport",
+            "method": "GET",
+            "path": "/organization_exports/{organization_export_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getPortfolioMemberships",
+            "method": "GET",
+            "path": "/portfolio_memberships",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getPortfolioMembership",
+            "method": "GET",
+            "path": "/portfolio_memberships/{portfolio_membership_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getPortfolios",
+            "method": "GET",
+            "path": "/portfolios",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createPortfolio",
+            "method": "POST",
+            "path": "/portfolios",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deletePortfolio",
+            "method": "DELETE",
+            "path": "/portfolios/{portfolio_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getPortfolio",
+            "method": "GET",
+            "path": "/portfolios/{portfolio_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updatePortfolio",
+            "method": "PUT",
+            "path": "/portfolios/{portfolio_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addCustomFieldSettingForPortfolio",
+            "method": "POST",
+            "path": "/portfolios/{portfolio_gid}/addCustomFieldSetting",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addItemForPortfolio",
+            "method": "POST",
+            "path": "/portfolios/{portfolio_gid}/addItem",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addMembersForPortfolio",
+            "method": "POST",
+            "path": "/portfolios/{portfolio_gid}/addMembers",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getCustomFieldSettingsForPortfolio",
+            "method": "GET",
+            "path": "/portfolios/{portfolio_gid}/custom_field_settings",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "duplicatePortfolio",
+            "method": "POST",
+            "path": "/portfolios/{portfolio_gid}/duplicate",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getItemsForPortfolio",
+            "method": "GET",
+            "path": "/portfolios/{portfolio_gid}/items",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getPortfolioMembershipsForPortfolio",
+            "method": "GET",
+            "path": "/portfolios/{portfolio_gid}/portfolio_memberships",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getProjectPortfolioSettingsForPortfolio",
+            "method": "GET",
+            "path": "/portfolios/{portfolio_gid}/project_portfolio_settings",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "removeCustomFieldSettingForPortfolio",
+            "method": "POST",
+            "path": "/portfolios/{portfolio_gid}/removeCustomFieldSetting",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "removeItemForPortfolio",
+            "method": "POST",
+            "path": "/portfolios/{portfolio_gid}/removeItem",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "removeMembersForPortfolio",
+            "method": "POST",
+            "path": "/portfolios/{portfolio_gid}/removeMembers",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteProjectBrief",
+            "method": "DELETE",
+            "path": "/project_briefs/{project_brief_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getProjectBrief",
+            "method": "GET",
+            "path": "/project_briefs/{project_brief_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateProjectBrief",
+            "method": "PUT",
+            "path": "/project_briefs/{project_brief_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getProjectMembership",
+            "method": "GET",
+            "path": "/project_memberships/{project_membership_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getProjectPortfolioSetting",
+            "method": "GET",
+            "path": "/project_portfolio_settings/{project_portfolio_setting_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateProjectPortfolioSetting",
+            "method": "PUT",
+            "path": "/project_portfolio_settings/{project_portfolio_setting_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteProjectStatus",
+            "method": "DELETE",
+            "path": "/project_statuses/{project_status_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getProjectStatus",
+            "method": "GET",
+            "path": "/project_statuses/{project_status_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getProjectTemplates",
+            "method": "GET",
+            "path": "/project_templates",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteProjectTemplate",
+            "method": "DELETE",
+            "path": "/project_templates/{project_template_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getProjectTemplate",
+            "method": "GET",
+            "path": "/project_templates/{project_template_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "instantiateProject",
+            "method": "POST",
+            "path": "/project_templates/{project_template_gid}/instantiateProject",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getProjects",
+            "method": "GET",
+            "path": "/projects",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createProject",
+            "method": "POST",
+            "path": "/projects",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteProject",
+            "method": "DELETE",
+            "path": "/projects/{project_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getProject",
+            "method": "GET",
+            "path": "/projects/{project_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateProject",
+            "method": "PUT",
+            "path": "/projects/{project_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addCustomFieldSettingForProject",
+            "method": "POST",
+            "path": "/projects/{project_gid}/addCustomFieldSetting",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addFollowersForProject",
+            "method": "POST",
+            "path": "/projects/{project_gid}/addFollowers",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addMembersForProject",
+            "method": "POST",
+            "path": "/projects/{project_gid}/addMembers",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getCustomFieldSettingsForProject",
+            "method": "GET",
+            "path": "/projects/{project_gid}/custom_field_settings",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "duplicateProject",
+            "method": "POST",
+            "path": "/projects/{project_gid}/duplicate",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createProjectBrief",
+            "method": "POST",
+            "path": "/projects/{project_gid}/project_briefs",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getProjectMembershipsForProject",
+            "method": "GET",
+            "path": "/projects/{project_gid}/project_memberships",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getProjectPortfolioSettingsForProject",
+            "method": "GET",
+            "path": "/projects/{project_gid}/project_portfolio_settings",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getProjectStatusesForProject",
+            "method": "GET",
+            "path": "/projects/{project_gid}/project_statuses",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createProjectStatusForProject",
+            "method": "POST",
+            "path": "/projects/{project_gid}/project_statuses",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "removeCustomFieldSettingForProject",
+            "method": "POST",
+            "path": "/projects/{project_gid}/removeCustomFieldSetting",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "removeFollowersForProject",
+            "method": "POST",
+            "path": "/projects/{project_gid}/removeFollowers",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "removeMembersForProject",
+            "method": "POST",
+            "path": "/projects/{project_gid}/removeMembers",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "rollupProject",
+            "method": "POST",
+            "path": "/projects/{project_gid}/rollup",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "projectSaveAsTemplate",
+            "method": "POST",
+            "path": "/projects/{project_gid}/saveAsTemplate",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getSectionsForProject",
+            "method": "GET",
+            "path": "/projects/{project_gid}/sections",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createSectionForProject",
+            "method": "POST",
+            "path": "/projects/{project_gid}/sections",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "insertSectionForProject",
+            "method": "POST",
+            "path": "/projects/{project_gid}/sections/insert",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTaskCountsForProject",
+            "method": "GET",
+            "path": "/projects/{project_gid}/task_counts",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTasksForProject",
+            "method": "GET",
+            "path": "/projects/{project_gid}/tasks",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getRates",
+            "method": "GET",
+            "path": "/rates",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createRate",
+            "method": "POST",
+            "path": "/rates",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteRate",
+            "method": "DELETE",
+            "path": "/rates/{rate_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getRate",
+            "method": "GET",
+            "path": "/rates/{rate_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateRate",
+            "method": "PUT",
+            "path": "/rates/{rate_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getReactionsOnObject",
+            "method": "GET",
+            "path": "/reactions",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createRecord",
+            "method": "POST",
+            "path": "/records",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteRecord",
+            "method": "DELETE",
+            "path": "/records/{record_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getRecord",
+            "method": "GET",
+            "path": "/records/{record_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateRecord",
+            "method": "PUT",
+            "path": "/records/{record_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getStoriesForRecord",
+            "method": "GET",
+            "path": "/records/{record_gid}/stories",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createStoryForRecord",
+            "method": "POST",
+            "path": "/records/{record_gid}/stories",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getRoles",
+            "method": "GET",
+            "path": "/roles",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createRole",
+            "method": "POST",
+            "path": "/roles",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteRole",
+            "method": "DELETE",
+            "path": "/roles/{role_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getRole",
+            "method": "GET",
+            "path": "/roles/{role_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateRole",
+            "method": "PUT",
+            "path": "/roles/{role_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "triggerRule",
+            "method": "POST",
+            "path": "/rule_triggers/{rule_trigger_gid}/run",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteSection",
+            "method": "DELETE",
+            "path": "/sections/{section_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getSection",
+            "method": "GET",
+            "path": "/sections/{section_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateSection",
+            "method": "PUT",
+            "path": "/sections/{section_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addTaskForSection",
+            "method": "POST",
+            "path": "/sections/{section_gid}/addTask",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTasksForSection",
+            "method": "GET",
+            "path": "/sections/{section_gid}/tasks",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getStatusesForObject",
+            "method": "GET",
+            "path": "/status_updates",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createStatusForObject",
+            "method": "POST",
+            "path": "/status_updates",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteStatus",
+            "method": "DELETE",
+            "path": "/status_updates/{status_update_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getStatus",
+            "method": "GET",
+            "path": "/status_updates/{status_update_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteStory",
+            "method": "DELETE",
+            "path": "/stories/{story_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getStory",
+            "method": "GET",
+            "path": "/stories/{story_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateStory",
+            "method": "PUT",
+            "path": "/stories/{story_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createTable",
+            "method": "POST",
+            "path": "/tables",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteTable",
+            "method": "DELETE",
+            "path": "/tables/{table_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTable",
+            "method": "GET",
+            "path": "/tables/{table_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateTable",
+            "method": "PUT",
+            "path": "/tables/{table_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addCustomFieldSettingForTable",
+            "method": "POST",
+            "path": "/tables/{table_gid}/addCustomFieldSetting",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getCustomFieldSettingsForTable",
+            "method": "GET",
+            "path": "/tables/{table_gid}/custom_field_settings",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getCustomFieldSettingsForTableLegacy",
+            "method": "GET",
+            "path": "/tables/{table_gid}/getCustomFieldSettings",
+            "deprecated": true,
+            "command": false
+        },
+        {
+            "operationId": "getRecordsForTable",
+            "method": "GET",
+            "path": "/tables/{table_gid}/records",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "removeCustomFieldSettingForTable",
+            "method": "POST",
+            "path": "/tables/{table_gid}/removeCustomFieldSetting",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTags",
+            "method": "GET",
+            "path": "/tags",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createTag",
+            "method": "POST",
+            "path": "/tags",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteTag",
+            "method": "DELETE",
+            "path": "/tags/{tag_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTag",
+            "method": "GET",
+            "path": "/tags/{tag_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateTag",
+            "method": "PUT",
+            "path": "/tags/{tag_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTasksForTag",
+            "method": "GET",
+            "path": "/tags/{tag_gid}/tasks",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTaskTemplates",
+            "method": "GET",
+            "path": "/task_templates",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteTaskTemplate",
+            "method": "DELETE",
+            "path": "/task_templates/{task_template_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTaskTemplate",
+            "method": "GET",
+            "path": "/task_templates/{task_template_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "instantiateTask",
+            "method": "POST",
+            "path": "/task_templates/{task_template_gid}/instantiateTask",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTasks",
+            "method": "GET",
+            "path": "/tasks",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createTask",
+            "method": "POST",
+            "path": "/tasks",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteTask",
+            "method": "DELETE",
+            "path": "/tasks/{task_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTask",
+            "method": "GET",
+            "path": "/tasks/{task_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateTask",
+            "method": "PUT",
+            "path": "/tasks/{task_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addDependenciesForTask",
+            "method": "POST",
+            "path": "/tasks/{task_gid}/addDependencies",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addDependentsForTask",
+            "method": "POST",
+            "path": "/tasks/{task_gid}/addDependents",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addFollowersForTask",
+            "method": "POST",
+            "path": "/tasks/{task_gid}/addFollowers",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addProjectForTask",
+            "method": "POST",
+            "path": "/tasks/{task_gid}/addProject",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addTagForTask",
+            "method": "POST",
+            "path": "/tasks/{task_gid}/addTag",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getDependenciesForTask",
+            "method": "GET",
+            "path": "/tasks/{task_gid}/dependencies",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getDependentsForTask",
+            "method": "GET",
+            "path": "/tasks/{task_gid}/dependents",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "duplicateTask",
+            "method": "POST",
+            "path": "/tasks/{task_gid}/duplicate",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getProjectsForTask",
+            "method": "GET",
+            "path": "/tasks/{task_gid}/projects",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "removeDependenciesForTask",
+            "method": "POST",
+            "path": "/tasks/{task_gid}/removeDependencies",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "removeDependentsForTask",
+            "method": "POST",
+            "path": "/tasks/{task_gid}/removeDependents",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "removeFollowerForTask",
+            "method": "POST",
+            "path": "/tasks/{task_gid}/removeFollowers",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "removeProjectForTask",
+            "method": "POST",
+            "path": "/tasks/{task_gid}/removeProject",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "removeTagForTask",
+            "method": "POST",
+            "path": "/tasks/{task_gid}/removeTag",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "rollupTask",
+            "method": "POST",
+            "path": "/tasks/{task_gid}/rollup",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "setParentForTask",
+            "method": "POST",
+            "path": "/tasks/{task_gid}/setParent",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getStoriesForTask",
+            "method": "GET",
+            "path": "/tasks/{task_gid}/stories",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createStoryForTask",
+            "method": "POST",
+            "path": "/tasks/{task_gid}/stories",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getSubtasksForTask",
+            "method": "GET",
+            "path": "/tasks/{task_gid}/subtasks",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createSubtaskForTask",
+            "method": "POST",
+            "path": "/tasks/{task_gid}/subtasks",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTagsForTask",
+            "method": "GET",
+            "path": "/tasks/{task_gid}/tags",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTimeTrackingEntriesForTask",
+            "method": "GET",
+            "path": "/tasks/{task_gid}/time_tracking_entries",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createTimeTrackingEntry",
+            "method": "POST",
+            "path": "/tasks/{task_gid}/time_tracking_entries",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTeamMemberships",
+            "method": "GET",
+            "path": "/team_memberships",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTeamMembership",
+            "method": "GET",
+            "path": "/team_memberships/{team_membership_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createTeam",
+            "method": "POST",
+            "path": "/teams",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTeam",
+            "method": "GET",
+            "path": "/teams/{team_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateTeam",
+            "method": "PUT",
+            "path": "/teams/{team_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addUserForTeam",
+            "method": "POST",
+            "path": "/teams/{team_gid}/addUser",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getCustomFieldSettingsForTeam",
+            "method": "GET",
+            "path": "/teams/{team_gid}/custom_field_settings",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getProjectTemplatesForTeam",
+            "method": "GET",
+            "path": "/teams/{team_gid}/project_templates",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getProjectsForTeam",
+            "method": "GET",
+            "path": "/teams/{team_gid}/projects",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createProjectForTeam",
+            "method": "POST",
+            "path": "/teams/{team_gid}/projects",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "removeUserForTeam",
+            "method": "POST",
+            "path": "/teams/{team_gid}/removeUser",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTeamMembershipsForTeam",
+            "method": "GET",
+            "path": "/teams/{team_gid}/team_memberships",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getUsersForTeam",
+            "method": "GET",
+            "path": "/teams/{team_gid}/users",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTimePeriods",
+            "method": "GET",
+            "path": "/time_periods",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTimePeriod",
+            "method": "GET",
+            "path": "/time_periods/{time_period_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTimeTrackingCategories",
+            "method": "GET",
+            "path": "/time_tracking_categories",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createTimeTrackingCategory",
+            "method": "POST",
+            "path": "/time_tracking_categories",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteTimeTrackingCategory",
+            "method": "DELETE",
+            "path": "/time_tracking_categories/{time_tracking_category_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTimeTrackingCategory",
+            "method": "GET",
+            "path": "/time_tracking_categories/{time_tracking_category_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateTimeTrackingCategory",
+            "method": "PUT",
+            "path": "/time_tracking_categories/{time_tracking_category_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTimeTrackingEntriesForTimeTrackingCategory",
+            "method": "GET",
+            "path": "/time_tracking_categories/{time_tracking_category_gid}/time_tracking_entries",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTimeTrackingEntries",
+            "method": "GET",
+            "path": "/time_tracking_entries",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteTimeTrackingEntry",
+            "method": "DELETE",
+            "path": "/time_tracking_entries/{time_tracking_entry_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTimeTrackingEntry",
+            "method": "GET",
+            "path": "/time_tracking_entries/{time_tracking_entry_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateTimeTrackingEntry",
+            "method": "PUT",
+            "path": "/time_tracking_entries/{time_tracking_entry_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTimesheetApprovalStatuses",
+            "method": "GET",
+            "path": "/timesheet_approval_statuses",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createTimesheetApprovalStatus",
+            "method": "POST",
+            "path": "/timesheet_approval_statuses",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTimesheetApprovalStatus",
+            "method": "GET",
+            "path": "/timesheet_approval_statuses/{timesheet_approval_status_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateTimesheetApprovalStatus",
+            "method": "PUT",
+            "path": "/timesheet_approval_statuses/{timesheet_approval_status_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getUserTaskList",
+            "method": "GET",
+            "path": "/user_task_lists/{user_task_list_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTasksForUserTaskList",
+            "method": "GET",
+            "path": "/user_task_lists/{user_task_list_gid}/tasks",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getUsers",
+            "method": "GET",
+            "path": "/users",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getUser",
+            "method": "GET",
+            "path": "/users/{user_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateUser",
+            "method": "PUT",
+            "path": "/users/{user_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getFavoritesForUser",
+            "method": "GET",
+            "path": "/users/{user_gid}/favorites",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getNotificationsForUser",
+            "method": "GET",
+            "path": "/users/{user_gid}/notifications",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "markNotificationsReadForUser",
+            "method": "POST",
+            "path": "/users/{user_gid}/notifications/markRead",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "markNotificationsUnreadForUser",
+            "method": "POST",
+            "path": "/users/{user_gid}/notifications/markUnread",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTeamMembershipsForUser",
+            "method": "GET",
+            "path": "/users/{user_gid}/team_memberships",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTeamsForUser",
+            "method": "GET",
+            "path": "/users/{user_gid}/teams",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getUserTaskListForUser",
+            "method": "GET",
+            "path": "/users/{user_gid}/user_task_list",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getWorkspaceMembershipsForUser",
+            "method": "GET",
+            "path": "/users/{user_gid}/workspace_memberships",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getWebhooks",
+            "method": "GET",
+            "path": "/webhooks",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createWebhook",
+            "method": "POST",
+            "path": "/webhooks",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "deleteWebhook",
+            "method": "DELETE",
+            "path": "/webhooks/{webhook_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getWebhook",
+            "method": "GET",
+            "path": "/webhooks/{webhook_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateWebhook",
+            "method": "PUT",
+            "path": "/webhooks/{webhook_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getWorkspaceMembership",
+            "method": "GET",
+            "path": "/workspace_memberships/{workspace_membership_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getWorkspaces",
+            "method": "GET",
+            "path": "/workspaces",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getWorkspace",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateWorkspace",
+            "method": "PUT",
+            "path": "/workspaces/{workspace_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "addUserForWorkspace",
+            "method": "POST",
+            "path": "/workspaces/{workspace_gid}/addUser",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getAgentsForWorkspace",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/agents",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getAiStudioRuns",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/ai_studio/runs",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getAiStudioSeats",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/ai_studio/seats",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getAuditLogEvents",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/audit_log_events",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getCustomFieldsForWorkspace",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/custom_fields",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getWorkspaceEvents",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/events",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getProjectsForWorkspace",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/projects",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createProjectForWorkspace",
+            "method": "POST",
+            "path": "/workspaces/{workspace_gid}/projects",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "searchProjectsForWorkspace",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/projects/search",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "searchRecordsForWorkspace",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/records/search",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "removeUserForWorkspace",
+            "method": "POST",
+            "path": "/workspaces/{workspace_gid}/removeUser",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTablesForWorkspace",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/tables",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTagsForWorkspace",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/tags",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "createTagForWorkspace",
+            "method": "POST",
+            "path": "/workspaces/{workspace_gid}/tags",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTaskForCustomID",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/tasks/custom_id/{custom_id}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "searchTasksForWorkspace",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/tasks/search",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getTeamsForWorkspace",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/teams",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "typeaheadForWorkspace",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/typeahead",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getUsersForWorkspace",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/users",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getUserForWorkspace",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/users/{user_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "updateUserForWorkspace",
+            "method": "PUT",
+            "path": "/workspaces/{workspace_gid}/users/{user_gid}",
+            "deprecated": false,
+            "command": false
+        },
+        {
+            "operationId": "getWorkspaceMembershipsForWorkspace",
+            "method": "GET",
+            "path": "/workspaces/{workspace_gid}/workspace_memberships",
+            "deprecated": false,
+            "command": false
+        }
+    ],
+    "scopes": [
+        "attachments:delete",
+        "attachments:read",
+        "attachments:write",
+        "command_coding_agent_sessions:read",
+        "command_coding_agent_sessions:write",
+        "command_coding_agents:read",
+        "command_labels:delete",
+        "command_labels:write",
+        "command_releases:delete",
+        "command_releases:read",
+        "command_releases:write",
+        "command_teamspaces:delete",
+        "command_teamspaces:read",
+        "command_teamspaces:write",
+        "command_tickets:delete",
+        "command_tickets:read",
+        "command_tickets:write",
+        "custom_fields:read",
+        "custom_fields:write",
+        "custom_types:read",
+        "default",
+        "email",
+        "goals:read",
+        "jobs:read",
+        "notifications:read",
+        "notifications:write",
+        "ooo_entries:delete",
+        "ooo_entries:read",
+        "ooo_entries:write",
+        "openid",
+        "portfolios:read",
+        "portfolios:write",
+        "profile",
+        "project_portfolio_settings:read",
+        "project_portfolio_settings:write",
+        "project_templates:read",
+        "projects:delete",
+        "projects:read",
+        "projects:write",
+        "records:delete",
+        "records:read",
+        "records:write",
+        "roles:delete",
+        "roles:read",
+        "roles:write",
+        "stories:read",
+        "stories:write",
+        "tables:delete",
+        "tables:read",
+        "tables:write",
+        "tags:read",
+        "tags:write",
+        "task_custom_types:read",
+        "task_templates:read",
+        "tasks:delete",
+        "tasks:read",
+        "tasks:write",
+        "team_memberships:read",
+        "teams:read",
+        "time_tracking_categories:delete",
+        "time_tracking_categories:read",
+        "time_tracking_categories:write",
+        "time_tracking_entries:read",
+        "timesheet_approval_statuses:read",
+        "timesheet_approval_statuses:write",
+        "users:read",
+        "webhooks:delete",
+        "webhooks:read",
+        "webhooks:write",
+        "workspaces.typeahead:read",
+        "workspaces:read"
+    ]
+}

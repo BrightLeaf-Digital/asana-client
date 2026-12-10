@@ -49,9 +49,7 @@ adoption.
   - When creating your app in Asana, request full access permissions
   - When generating an authorization URL, pass an empty array for scopes: `$authUrl = $asanaClient->getAuthorizationUrl([]);`
 - **Helper `Scopes` Class**: To simplify things for developers using this library, I've created a helper `Scopes` class containing
-constants with available scopes. As noted below the library may not cover all API endpoints so some scopes in helper class
-may correspond to an endpoint without support. Contributions and help expanding the library to have full API coverage is
-welcome!
+constants with available scopes: every scope in Asana's spec except those of Asana Command (see API Coverage below).
 
 For more information about the new OAuth scopes and implementation details, refer to [Asana's announcement](https://forum.asana.com/t/new-oauth-permission-scopes/1048556/1) and its linked documentation.
 
@@ -71,7 +69,16 @@ storage up to date.
 
 ## API Coverage
 
-This library provides comprehensive coverage of the Asana API, including:
+The library implements every operation in [Asana's OpenAPI spec](https://github.com/Asana/openapi), with two
+exceptions:
+
+- **Asana Command** (`/command/*`, the `command_*` scopes): not implemented while it is in early access. Its interface
+  may still change and it needs a Command licence.
+- **`getCustomFieldSettingsForTableLegacy`**: deprecated by Asana; `tables()->getCustomFieldSettingsForTable()`
+  replaces it.
+
+A unit test checks this against a committed list of the spec's operations, and a weekly CI job compares that list
+with the latest published spec (see CONTRIBUTING.md). Highlights:
 
 ### Core Resources
 - **Tasks** - Create, read, update, delete tasks and manage task relationships
