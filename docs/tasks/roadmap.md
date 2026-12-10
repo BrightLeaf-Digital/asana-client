@@ -147,7 +147,7 @@ This document provides a comprehensive analysis of all improvement tasks for the
 - ✅ Static analysis tools configured and passing
 - ✅ Input validation implemented for all public methods
 - ✅ Rate limiting with automatic retry handling
-- ✅ 90%+ unit test coverage (654 tests, 1183 assertions)
+- ✅ 90%+ unit test line coverage
 - ✅ Structured logging (Implemented across AsanaClient, AsanaApiClient, and AsanaOAuthHandler)
 - ✅ Consistent error handling (implemented with `AsanaException` hierarchy: `ApiException`, `RateLimitException`, `AuthException`, `OAuthCallbackException`, `TokenInvalidException`, `ValidationException`)
 

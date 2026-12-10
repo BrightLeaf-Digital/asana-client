@@ -18,7 +18,7 @@ This library was created because the official Asana PHP library is no longer mai
 
 ## Status
 
-This library is currently pre‑v1. Breaking changes may occur between releases while we finalize the public API and internal architecture.
+The library follows semantic versioning. While the version is below 1.0.0, a minor release may contain breaking changes; each one is listed below.
 
 ### Breaking Changes (v0.x → v0.y)
 
@@ -63,7 +63,7 @@ For more information about the new OAuth scopes and implementation details, refe
 - Actively maintained
 - Includes built-in token encryption utilities (`CryptoUtils::encrypt` and `CryptoUtils::decrypt`) to help secure 
 sensitive token fields during storage. **Meant to be used only in local dev environments. Please use production grade security libraries in production.**
-- Includes built-in support for automatic token refreshes, with customizable `onTokenRefresh` events to keep persisted 
+- Includes built-in support for automatic token refreshes; subscribe with `subscribeToTokenRefresh()` to keep persisted
 storage up to date.
 
 

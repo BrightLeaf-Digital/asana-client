@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-All current (pre-1.0.0) versions are supported with security updates.
+Security fixes are released as a new version of the library. Use the latest release to receive them.
 
 ## Reporting a Vulnerability
 
