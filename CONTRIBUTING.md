@@ -226,9 +226,11 @@ composer spec:coverage
 ```
 
 `composer spec:coverage` fetches and fast-forwards `docs/openapi`, regenerates `asana-operations.json` from
-`defs/asana_oas.yaml`, and runs the comparison. It refuses to report the library as covered when the clone is
-missing or behind `origin/master`, and, with `-- --check`, when the committed list does not match the spec instead of
-rewriting it. Commit the regenerated list together with the services or allow-list entries for any new operations.
+`defs/asana_oas.yaml` when its operations or scopes changed, and runs the comparison. It refuses to report the library
+as covered when the clone is missing or behind `origin/master`, and, with `-- --check`, when the committed list does
+not match the spec instead of rewriting it. Only operations (method, path, deprecated and command flags) and scopes
+count: Asana publishes spec commits that change neither, and those leave the file, and the spec commit it records,
+untouched (`-- --refresh-metadata` records the newer commit anyway). Commit the regenerated list together with the services or allow-list entries for any new operations.
 If a new service method cannot be called with generated arguments, give it a fixture in
 `tests/Coverage/ServiceRecorder.php`.
 

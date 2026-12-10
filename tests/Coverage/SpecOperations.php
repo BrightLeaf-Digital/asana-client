@@ -77,6 +77,65 @@ final class SpecOperations
     }
 
     /**
+     * The differences that matter between two operation lists: operations added, removed or changed (method,
+     * path, deprecated or command flag) and scopes added or removed. The spec commit and its date are not
+     * compared, so an upstream commit that leaves the operations alone is no difference.
+     *
+     * @param array $old The committed list.
+     * @param array $new The list generated from the current spec.
+     * @return list<string> One line per difference; empty when the lists match.
+     */
+    public static function diff(array $old, array $new): array
+    {
+        $index = static function (array $list): array {
+            $byId = [];
+            foreach ($list['operations'] ?? [] as $operation) {
+                $byId[$operation['operationId']] = [
+                    'method' => $operation['method'],
+                    'path' => $operation['path'],
+                    'deprecated' => (bool) $operation['deprecated'],
+                    'command' => (bool) $operation['command'],
+                ];
+            }
+            return $byId;
+        };
+        $before = $index($old);
+        $after = $index($new);
+
+        $differences = [];
+        foreach (array_diff_key($after, $before) as $id => $operation) {
+            $differences[] = "operation added: $id ({$operation['method']} {$operation['path']})";
+        }
+        foreach (array_diff_key($before, $after) as $id => $operation) {
+            $differences[] = "operation removed: $id ({$operation['method']} {$operation['path']})";
+        }
+        foreach (array_intersect_key($after, $before) as $id => $operation) {
+            foreach ($operation as $field => $value) {
+                if ($before[$id][$field] !== $value) {
+                    $differences[] = sprintf(
+                        'operation changed: %s %s %s -> %s',
+                        $id,
+                        $field,
+                        var_export($before[$id][$field], true),
+                        var_export($value, true)
+                    );
+                }
+            }
+        }
+
+        $oldScopes = $old['scopes'] ?? [];
+        $newScopes = $new['scopes'] ?? [];
+        foreach (array_diff($newScopes, $oldScopes) as $scope) {
+            $differences[] = "scope added: $scope";
+        }
+        foreach (array_diff($oldScopes, $newScopes) as $scope) {
+            $differences[] = "scope removed: $scope";
+        }
+
+        return $differences;
+    }
+
+    /**
      * Encode a list the way it is committed: stable order, one entry per line.
      */
     public static function encode(array $list): string

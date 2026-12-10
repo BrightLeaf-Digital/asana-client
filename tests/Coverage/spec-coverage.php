@@ -3,13 +3,17 @@
 /**
  * Bring the bundled Asana OpenAPI spec up to date and check the library covers it.
  *
- * Usage: composer spec:coverage [-- --check] [-- --no-fetch]
+ * Usage: composer spec:coverage [-- --check] [-- --no-fetch] [-- --refresh-metadata]
  *
  *   1. docs/openapi must be a clone of https://github.com/Asana/openapi (it is gitignored). The script fetches
  *      origin and fast-forwards to origin/master, unless --no-fetch is given.
  *   2. It refuses to go on if the clone is missing or still behind origin/master.
- *   3. It regenerates tests/Coverage/asana-operations.json from defs/asana_oas.yaml. With --check it does not
- *      write the file but fails if the committed file differs from the spec.
+ *   3. It compares the committed tests/Coverage/asana-operations.json with defs/asana_oas.yaml: operations
+ *      (method, path, deprecated and command flags) and scopes. The spec commit and date recorded in the file are
+ *      not compared, because Asana publishes commits that leave the operations unchanged. When the content
+ *      differs, the file is regenerated, or with --check the script fails listing the differences. When only the
+ *      metadata differs, the file is left as is, so its commit stays the one the list last changed at;
+ *      --refresh-metadata rewrites it anyway.
  *   4. It records every service method's request and compares them with the spec, the same comparison the unit
  *      test ApiCoverageTest makes against the committed file.
  *
@@ -62,25 +66,23 @@ if ($status !== 0 || (int) $behind > 0) {
 [, $commit] = $git('rev-parse HEAD');
 [, $date] = $git('log -1 --format=%cI');
 $fresh = SpecOperations::fromSpec($clone . '/' . SpecOperations::SPEC_FILE, $commit, $date);
-$freshJson = SpecOperations::encode($fresh);
-$committedJson = is_file(SpecOperations::COMMITTED_FILE) ? file_get_contents(SpecOperations::COMMITTED_FILE) : '';
+$committed = is_file(SpecOperations::COMMITTED_FILE)
+    ? SpecOperations::loadCommitted()
+    : ['commit' => '', 'operations' => [], 'scopes' => []];
+$differences = SpecOperations::diff($committed, $fresh);
 
-if ($committedJson !== $freshJson) {
-    $committed = $committedJson !== '' ? json_decode($committedJson, true) : ['operations' => [], 'scopes' => []];
-    $ids = fn (array $list) => array_column($list['operations'], 'operationId');
-    $added = array_diff($ids($fresh), $ids($committed));
-    $removed = array_diff($ids($committed), $ids($fresh));
-    $summary = sprintf(
-        "operations added: %s\noperations removed: %s\nscopes added: %s",
-        $added === [] ? 'none' : implode(', ', $added),
-        $removed === [] ? 'none' : implode(', ', $removed),
-        implode(', ', array_diff($fresh['scopes'], $committed['scopes'])) ?: 'none'
-    );
+if ($differences !== []) {
+    $summary = '  ' . implode("\n  ", $differences);
     if ($check) {
-        $fail("tests/Coverage/asana-operations.json does not match the spec at $commit.\n$summary");
+        $fail("tests/Coverage/asana-operations.json does not match the spec at $commit:\n$summary");
     }
-    file_put_contents(SpecOperations::COMMITTED_FILE, $freshJson);
+    file_put_contents(SpecOperations::COMMITTED_FILE, SpecOperations::encode($fresh));
     echo "Updated tests/Coverage/asana-operations.json to spec commit $commit; commit it.\n$summary\n";
+} elseif (in_array('--refresh-metadata', $arguments, true) && !$check && $committed['commit'] !== $commit) {
+    file_put_contents(SpecOperations::COMMITTED_FILE, SpecOperations::encode($fresh));
+    echo "Operations unchanged; recorded spec commit updated to $commit.\n";
+} elseif ($committed['commit'] !== $commit) {
+    echo "Operations unchanged since spec commit {$committed['commit']}; the list is current.\n";
 }
 
 $recorded = (new ServiceRecorder())->recordAll();
