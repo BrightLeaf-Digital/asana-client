@@ -3,6 +3,7 @@
 namespace BrightleafDigital\Tests\Api;
 
 use BrightleafDigital\Api\WorkspaceMembershipsApiService;
+use BrightleafDigital\Exceptions\ValidationException;
 use BrightleafDigital\Http\HttpClientInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +39,33 @@ class WorkspaceMembershipsApiServiceTest extends TestCase
             ->willReturn([]);
 
         $this->service->getWorkspaceMembershipsForUser('67890');
+    }
+
+    public function testGetWorkspaceMembershipsForUserAcceptsMeAndEmail(): void
+    {
+        $paths = [];
+        $this->mockClient->expects($this->exactly(2))
+            ->method('request')
+            ->willReturnCallback(function (string $method, string $uri) use (&$paths) {
+                $paths[] = $uri;
+                return [];
+            });
+
+        $this->service->getWorkspaceMembershipsForUser('me');
+        $this->service->getWorkspaceMembershipsForUser('user@example.com');
+
+        $this->assertSame(
+            ['users/me/workspace_memberships', 'users/user@example.com/workspace_memberships'],
+            $paths
+        );
+    }
+
+    public function testGetWorkspaceMembershipsForUserRejectsOtherStrings(): void
+    {
+        $this->mockClient->expects($this->never())->method('request');
+        $this->expectException(ValidationException::class);
+
+        $this->service->getWorkspaceMembershipsForUser('not a user');
     }
 
     public function testGetWorkspaceMembershipsForWorkspace(): void

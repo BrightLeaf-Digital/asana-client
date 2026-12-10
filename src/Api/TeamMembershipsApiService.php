@@ -113,7 +113,7 @@ class TeamMembershipsApiService extends BaseApiService
      * Returns the compact team membership records for the user.
      * API Documentation: https://developers.asana.com/reference/getteammembershipsforuser
      *
-     * @param string $userGid Globally unique identifier for the user.
+     * @param string $userGid The user: a GID, the string "me" or an email address.
      * @param string $workspace Globally unique identifier for the workspace.
      * @param array $options Optional query parameters:
      * - limit (int): Max number of results
@@ -137,7 +137,7 @@ class TeamMembershipsApiService extends BaseApiService
         array $options = [],
         int $responseType = HttpClientInterface::RESPONSE_DATA
     ): array {
-        $this->validateGid($userGid, 'User GID');
+        $this->validateUserGid($userGid);
         $this->validateGid($workspace, 'Workspace GID');
 
         $options['workspace'] = $workspace;
