@@ -32,7 +32,7 @@ As we approach v1.0, several foundational changes have been made:
 - **Static Factories**: `withPersonalAccessToken` has been renamed to `withPAT`.
 - **Token Persistence**: `withAccessToken` no longer writes the token you pass it back to storage. Callers normally pass a token they just loaded from that same storage, so the write was redundant on every request and could overwrite a fresher token refreshed by a concurrent request. Tokens the library obtains itself (`handleCallback()`, a refresh) are still saved, and so are tokens passed to `setAccessToken()` - use that if you want a token persisted immediately.
 - **Webhook Handshake**: `WebhooksApiService::handleHandshake` (and `AsanaClient::handleHandshake`) signature changed to remove redundant arguments.
-- **HTTP Defaults**: `AsanaApiClient` now retries idempotent requests (GET, HEAD, OPTIONS, PUT, DELETE) after a 500, 502, 503 or 504 response or a connection failure, up to `maxRetries` times with exponential backoff; POST requests are never retried this way. It also sends a `User-Agent` header and gives up connecting after 10 seconds. Pass an `AsanaClientConfig` with `retryServerErrors: false` or `connectTimeout: 0` to restore the old behaviour. Without a `Retry-After` header, the wait before retrying a 429 now grows with each attempt (1, 2, 4... seconds) instead of always being `initialBackoff * 2^maxRetries`.
+- **HTTP Defaults**: `AsanaApiClient` now retries idempotent requests (GET, HEAD, OPTIONS, PUT, DELETE) after a 500, 502, 503 or 504 response or a connection failure, up to `maxRetries` times with exponential backoff; POST requests are never retried this way. It also sends a `User-Agent` header and gives up connecting after 10 seconds. Pass an `AsanaClientConfig` with `retryServerErrors: false` or `connectTimeout: 0` to restore the old behaviour. Without a `Retry-After` header, the wait before retrying a 429 now grows with each attempt (1, 2, 4... seconds) instead of always being `initialBackoff * 2^maxRetries`. Retry waits are capped at 60 seconds (`maxRetryWait`): a `Retry-After` longer than that now throws `RateLimitException` at once instead of sleeping. A request with no data moving for 120 seconds (`idleTimeout`) is now aborted instead of hanging; there is still no total timeout by default.
 
 ## OAuth Scopes
 
@@ -462,8 +462,10 @@ use BrightleafDigital\Config\AsanaClientConfig;
 $config = new AsanaClientConfig(
     timeout: 60,              // seconds for the whole request; 0 (the default) means no limit
     connectTimeout: 5,        // seconds to connect (default 10)
+    idleTimeout: 120,         // abort after this many seconds without data moving (default 120; 0 = never)
     maxRetries: 5,            // retries after a 429, and after transient failures (default 3)
     initialBackoff: 1,        // seconds before the first retry without Retry-After; doubles each time
+    maxRetryWait: 60,         // longest wait before a retry (default 60; 0 = no cap)
     retryServerErrors: true,  // retry idempotent requests on 500/502/503/504 and connection errors
     userAgent: 'my-app/1.0',
     headers: ['X-Request-Source' => 'nightly-sync'],
@@ -479,7 +481,10 @@ $config = AsanaClientConfig::fromArray(['timeout' => 60, 'max_retries' => 5]);
 $config = (new AsanaClientConfig())->withTimeout(60)->withMaxRetries(5);
 ```
 
-Requests with a 429 response are always retried (up to `maxRetries`), honouring `Retry-After`. Transient failures
+Requests with a 429 response are always retried (up to `maxRetries`), honouring `Retry-After`; when Asana asks for
+a longer wait than `maxRetryWait`, the client does not sleep but throws a `RateLimitException` whose
+`getRetryAfter()` is the requested wait. The total timeout defaults to none so large uploads and exports are not cut
+off; `idleTimeout` stops a request that has stalled. Transient failures
 (a 500, 502, 503 or 504 response, or a dropped connection) are retried only for idempotent methods (GET, HEAD,
 OPTIONS, PUT, DELETE), so a POST is never sent twice. Set `retryServerErrors: false` to turn that off. Connections
 use TCP keep-alive when the cURL extension is available.

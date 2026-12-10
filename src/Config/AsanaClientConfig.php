@@ -29,6 +29,8 @@ final class AsanaClientConfig
     public const DEFAULT_MAX_RETRIES = 3;
     public const DEFAULT_INITIAL_BACKOFF = 1;
     public const DEFAULT_MAX_LOG_BODY_LENGTH = 1000;
+    public const DEFAULT_MAX_RETRY_WAIT = 60;
+    public const DEFAULT_IDLE_TIMEOUT = 120;
 
     /**
      * HTTP status codes treated as transient server failures when retryServerErrors is on.
@@ -54,11 +56,14 @@ final class AsanaClientConfig
     private array $headers;
     /** @var array<string, mixed> */
     private array $httpOptions;
+    private int $maxRetryWait;
+    private int $idleTimeout;
 
     /**
      * @param string $baseUri Base URI of the Asana API. Must use https and end in a slash once normalised.
      * @param float $timeout Total request timeout in seconds. 0 means no limit (Guzzle's default), which keeps
-     *                       large attachment uploads and exports from being cut off.
+     *                       large attachment uploads and exports from being cut off; $idleTimeout still stops a
+     *                       request that has stalled.
      * @param float $connectTimeout Seconds to wait while establishing the connection. 0 means no limit.
      * @param int $maxRetries Retries after a 429 response, and after a transient failure of an idempotent request
      *                        when $retryServerErrors is true.
@@ -79,6 +84,14 @@ final class AsanaClientConfig
      *                                          middleware pushed onto the copy, so one stack can be shared by
      *                                          several clients; any other callable (e.g. a MockHandler in tests)
      *                                          is wrapped in Guzzle's default stack first.
+     * @param int $maxRetryWait Longest wait, in seconds, before a retry. When Asana asks for a longer wait in
+     *                          Retry-After, the request is not retried and a RateLimitException carrying the
+     *                          requested wait is thrown at once; computed backoff is capped at this value. 0 means
+     *                          no cap.
+     * @param int $idleTimeout Abort a request when no data has been sent or received for this many seconds, so a
+     *                         stalled connection cannot hang forever while uploads and downloads of any length
+     *                         that keep moving still complete. Applies to the cURL handler (and to streamed
+     *                         reads). 0 disables it.
      */
     public function __construct(
         string $baseUri = self::DEFAULT_BASE_URI,
@@ -91,7 +104,9 @@ final class AsanaClientConfig
         ?string $userAgent = null,
         bool $tcpKeepAlive = true,
         array $headers = [],
-        array $httpOptions = []
+        array $httpOptions = [],
+        int $maxRetryWait = self::DEFAULT_MAX_RETRY_WAIT,
+        int $idleTimeout = self::DEFAULT_IDLE_TIMEOUT
     ) {
         $this->baseUri = self::normalizeBaseUri($baseUri);
         $this->timeout = self::nonNegativeFloat($timeout, 'timeout');
@@ -104,13 +119,15 @@ final class AsanaClientConfig
         $this->tcpKeepAlive = $tcpKeepAlive;
         $this->headers = $headers;
         $this->httpOptions = $httpOptions;
+        $this->maxRetryWait = self::nonNegativeInt($maxRetryWait, 'max_retry_wait');
+        $this->idleTimeout = self::nonNegativeInt($idleTimeout, 'idle_timeout');
     }
 
     /**
      * Build a config from a snake_case options array.
      *
      * Recognised keys: base_uri, timeout, connect_timeout, max_retries, initial_backoff, retry_server_errors,
-     * max_log_body_length, user_agent, tcp_keep_alive, headers, http_options.
+     * max_log_body_length, user_agent, tcp_keep_alive, headers, http_options, max_retry_wait, idle_timeout.
      *
      * @param array<string, mixed> $options
      * @return self
@@ -120,7 +137,8 @@ final class AsanaClientConfig
     {
         $known = [
             'base_uri', 'timeout', 'connect_timeout', 'max_retries', 'initial_backoff', 'retry_server_errors',
-            'max_log_body_length', 'user_agent', 'tcp_keep_alive', 'headers', 'http_options',
+            'max_log_body_length', 'user_agent', 'tcp_keep_alive', 'headers', 'http_options', 'max_retry_wait',
+            'idle_timeout',
         ];
         $unknown = array_diff(array_keys($options), $known);
         if ($unknown !== []) {
@@ -138,7 +156,9 @@ final class AsanaClientConfig
             isset($options['user_agent']) ? (string) $options['user_agent'] : null,
             (bool) ($options['tcp_keep_alive'] ?? true),
             (array) ($options['headers'] ?? []),
-            (array) ($options['http_options'] ?? [])
+            (array) ($options['http_options'] ?? []),
+            (int) ($options['max_retry_wait'] ?? self::DEFAULT_MAX_RETRY_WAIT),
+            (int) ($options['idle_timeout'] ?? self::DEFAULT_IDLE_TIMEOUT)
         );
     }
 
@@ -161,6 +181,8 @@ final class AsanaClientConfig
             'tcp_keep_alive' => $this->tcpKeepAlive,
             'headers' => $this->headers,
             'http_options' => $this->httpOptions,
+            'max_retry_wait' => $this->maxRetryWait,
+            'idle_timeout' => $this->idleTimeout,
         ];
     }
 
@@ -226,6 +248,32 @@ final class AsanaClientConfig
     public function getHttpOptions(): array
     {
         return $this->httpOptions;
+    }
+
+    /**
+     * Longest wait before a retry, in seconds; 0 means no cap.
+     */
+    public function getMaxRetryWait(): int
+    {
+        return $this->maxRetryWait;
+    }
+
+    /**
+     * Seconds without any data transferred after which a request is aborted; 0 means never.
+     */
+    public function getIdleTimeout(): int
+    {
+        return $this->idleTimeout;
+    }
+
+    public function withMaxRetryWait(int $seconds): self
+    {
+        return $this->with('max_retry_wait', $seconds);
+    }
+
+    public function withIdleTimeout(int $seconds): self
+    {
+        return $this->with('idle_timeout', $seconds);
     }
 
     public function withBaseUri(string $baseUri): self

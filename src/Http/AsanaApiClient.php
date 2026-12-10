@@ -217,6 +217,17 @@ class AsanaApiClient implements AsyncHttpClientInterface
             }
         }
 
+        if ($config->getIdleTimeout() > 0) {
+            // Streamed reads (and the stream handler) honour read_timeout; with cURL a transfer slower than one
+            // byte per second for the whole window is aborted.
+            $options[RequestOptions::READ_TIMEOUT] = (float) $config->getIdleTimeout();
+            if (defined('CURLOPT_LOW_SPEED_LIMIT') && defined('CURLOPT_LOW_SPEED_TIME')) {
+                $options['curl'] ??= [];
+                $options['curl'][constant('CURLOPT_LOW_SPEED_LIMIT')] = 1;
+                $options['curl'][constant('CURLOPT_LOW_SPEED_TIME')] = $config->getIdleTimeout();
+            }
+        }
+
         $httpOptions = $config->getHttpOptions();
         if (isset($httpOptions['headers']) && is_array($httpOptions['headers'])) {
             $httpOptions['headers'] = array_merge($headers, $httpOptions['headers']);
@@ -442,8 +453,23 @@ class AsanaApiClient implements AsyncHttpClientInterface
         $response = method_exists($e, 'getResponse') ? $e->getResponse() : null;
         $statusCode = $response instanceof ResponseInterface ? $response->getStatusCode() : 0;
 
+        $maxWait = $this->config->getMaxRetryWait();
+
         if ($statusCode === 429) {
             $retryAfter = $this->getRetryAfterSeconds($response, $retryCount);
+            $serverAsked = $response->hasHeader('Retry-After');
+            if ($maxWait > 0 && $retryAfter > $maxWait) {
+                if ($serverAsked) {
+                    $this->logger->warning('Rate limit wait exceeds max_retry_wait, not retrying', [
+                        'method' => $method,
+                        'uri' => $uri,
+                        'retry_after_seconds' => $retryAfter,
+                        'max_retry_wait' => $maxWait,
+                    ]);
+                    return null;
+                }
+                $retryAfter = $maxWait;
+            }
             $this->logger->warning('Rate limit exceeded, retrying request', [
                 'method' => $method,
                 'uri' => $uri,
@@ -459,6 +485,9 @@ class AsanaApiClient implements AsyncHttpClientInterface
 
         if ($transient && $this->config->shouldRetryServerErrors() && $this->config->isIdempotent($method)) {
             $delay = $this->initialBackoff * (2 ** $retryCount);
+            if ($maxWait > 0) {
+                $delay = min($delay, $maxWait);
+            }
             $this->logger->warning('Transient error, retrying request', [
                 'method' => $method,
                 'uri' => $uri,

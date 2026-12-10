@@ -5,6 +5,7 @@ namespace BrightleafDigital\Tests\Http;
 use BrightleafDigital\AsanaClient;
 use BrightleafDigital\Config\AsanaClientConfig;
 use BrightleafDigital\Exceptions\ApiException;
+use BrightleafDigital\Exceptions\RateLimitException;
 use BrightleafDigital\Http\AsanaApiClient;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Handler\MockHandler;
@@ -251,5 +252,75 @@ class AsanaApiClientConfigTest extends TestCase
         ], $seen);
         $middlewareNames = array_column((new ReflectionProperty(HandlerStack::class, 'stack'))->getValue($stack), 1);
         $this->assertNotContains('asana_auth', $middlewareNames, "the caller's stack must not be modified");
+    }
+
+    public function testRetryAfterLongerThanTheCapGivesUpAtOnce(): void
+    {
+        $client = $this->makeClient([
+            self::json(429, ['errors' => [['message' => 'slow down']]], ['Retry-After' => '3600']),
+            self::json(200, ['data' => []]),
+        ]);
+
+        $start = microtime(true);
+        try {
+            $client->request('GET', 'tasks/1');
+            $this->fail('Expected RateLimitException');
+        } catch (RateLimitException $e) {
+            $this->assertSame(3600, $e->getRetryAfter());
+        }
+        $this->assertLessThan(1, microtime(true) - $start, 'must not sleep');
+        $this->assertCount(1, $this->history);
+    }
+
+    public function testRetryAfterWithinTheCapIsHonoured(): void
+    {
+        $client = $this->makeClient(
+            [
+                self::json(429, [], ['Retry-After' => '2']),
+                self::json(200, ['data' => ['gid' => '1']]),
+            ],
+            ['max_retry_wait' => 2]
+        );
+
+        $this->assertSame(['gid' => '1'], $client->requestAsync('GET', 'tasks/1')->wait());
+        $this->assertSame(2000, $this->history[1]['options']['delay']);
+    }
+
+    public function testBackoffIsCappedByMaxRetryWait(): void
+    {
+        $client = $this->makeClient(
+            [new Response(503), self::json(200, ['data' => []])],
+            ['initial_backoff' => 30, 'max_retry_wait' => 1]
+        );
+
+        $client->requestAsync('GET', 'tasks/1')->wait();
+
+        $this->assertSame(1000, $this->history[1]['options']['delay']);
+    }
+
+    public function testIdleTimeoutIsAppliedToEveryRequest(): void
+    {
+        $client = $this->makeClient([self::json(200, ['data' => []])], ['idle_timeout' => 45]);
+
+        $client->request('GET', 'tasks/1');
+
+        $options = $this->history[0]['options'];
+        $this->assertEquals(45, $options['read_timeout']);
+        if (defined('CURLOPT_LOW_SPEED_TIME')) {
+            $this->assertSame(45, $options['curl'][constant('CURLOPT_LOW_SPEED_TIME')]);
+            $this->assertSame(1, $options['curl'][constant('CURLOPT_LOW_SPEED_LIMIT')]);
+        }
+    }
+
+    public function testIdleTimeoutCanBeDisabled(): void
+    {
+        $client = $this->makeClient([self::json(200, ['data' => []])], ['idle_timeout' => 0]);
+
+        $client->request('GET', 'tasks/1');
+
+        $this->assertArrayNotHasKey('read_timeout', $this->history[0]['options']);
+        if (defined('CURLOPT_LOW_SPEED_TIME')) {
+            $this->assertArrayNotHasKey(constant('CURLOPT_LOW_SPEED_TIME'), $this->history[0]['options']['curl'] ?? []);
+        }
     }
 }

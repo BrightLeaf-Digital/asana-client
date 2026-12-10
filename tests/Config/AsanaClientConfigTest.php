@@ -24,6 +24,8 @@ class AsanaClientConfigTest extends TestCase
         $this->assertTrue($config->isTcpKeepAliveEnabled());
         $this->assertSame([], $config->getHeaders());
         $this->assertSame([], $config->getHttpOptions());
+        $this->assertSame(60, $config->getMaxRetryWait());
+        $this->assertSame(120, $config->getIdleTimeout());
     }
 
     public function testFromArrayRoundTrip(): void
@@ -40,6 +42,8 @@ class AsanaClientConfigTest extends TestCase
             'tcp_keep_alive' => false,
             'headers' => ['X-Trace' => 'abc'],
             'http_options' => ['verify' => false],
+            'max_retry_wait' => 15,
+            'idle_timeout' => 0,
         ];
 
         $config = AsanaClientConfig::fromArray($options);
@@ -55,6 +59,8 @@ class AsanaClientConfigTest extends TestCase
         $this->assertFalse($config->isTcpKeepAliveEnabled());
         $this->assertSame(['X-Trace' => 'abc'], $config->getHeaders());
         $this->assertSame(['verify' => false], $config->getHttpOptions());
+        $this->assertSame(15, $config->getMaxRetryWait());
+        $this->assertSame(0, $config->getIdleTimeout());
 
         $this->assertEquals($config, AsanaClientConfig::fromArray($config->toArray()));
     }
@@ -81,7 +87,9 @@ class AsanaClientConfigTest extends TestCase
             ->withUserAgent('ua')
             ->withTcpKeepAlive(false)
             ->withHeaders(['X-A' => '1'])
-            ->withHttpOptions(['proxy' => 'http://localhost:8080']);
+            ->withHttpOptions(['proxy' => 'http://localhost:8080'])
+            ->withMaxRetryWait(5)
+            ->withIdleTimeout(30);
 
         $this->assertNotSame($original, $changed);
         $this->assertSame(AsanaClientConfig::DEFAULT_BASE_URI, $original->getBaseUri());
@@ -98,6 +106,8 @@ class AsanaClientConfigTest extends TestCase
         $this->assertFalse($changed->isTcpKeepAliveEnabled());
         $this->assertSame(['X-A' => '1'], $changed->getHeaders());
         $this->assertSame(['proxy' => 'http://localhost:8080'], $changed->getHttpOptions());
+        $this->assertSame(5, $changed->getMaxRetryWait());
+        $this->assertSame(30, $changed->getIdleTimeout());
     }
 
     public function testNullUserAgentFallsBackToDefault(): void
@@ -118,6 +128,8 @@ class AsanaClientConfigTest extends TestCase
             'negative retries' => [['max_retries' => -1]],
             'negative backoff' => [['initial_backoff' => -1]],
             'negative log length' => [['max_log_body_length' => -1]],
+            'negative retry wait' => [['max_retry_wait' => -1]],
+            'negative idle timeout' => [['idle_timeout' => -1]],
             'relative base uri' => [['base_uri' => 'api/1.0']],
             'empty base uri' => [['base_uri' => '']],
             'plain http base uri' => [['base_uri' => 'http://app.asana.com/api/1.0']],
