@@ -59,6 +59,7 @@ use BrightleafDigital\Auth\AuthHandlerInterface;
 use BrightleafDigital\Exceptions\AuthException;
 use BrightleafDigital\Exceptions\TokenInvalidException;
 use BrightleafDigital\Auth\TokenManager;
+use BrightleafDigital\Config\AsanaClientConfig;
 use BrightleafDigital\Container\ServiceContainer;
 use BrightleafDigital\Http\AsanaApiClient;
 use BrightleafDigital\Http\HttpClientInterface;
@@ -100,6 +101,8 @@ class AsanaClient implements AsanaClientInterface
      * @param string|TokenStorageInterface|bool|null $tokenStorage
      * @param LoggerInterface|null $logger
      * @param string|null $salt Optional salt/password for encrypting tokens.
+     * @param AsanaClientConfig|null $config HTTP client configuration (timeouts, retries, headers, Guzzle
+     *                                       options). Defaults to `new AsanaClientConfig()`.
      *
      * @return AsanaClient
      */
@@ -109,11 +112,13 @@ class AsanaClient implements AsanaClientInterface
         ?string $redirectUri = null,
         string|TokenStorageInterface|bool|null $tokenStorage = null,
         ?LoggerInterface $logger = null,
-        ?string $salt = null
+        ?string $salt = null,
+        ?AsanaClientConfig $config = null
     ): self {
         $container = new ServiceContainer();
         $logger = $logger ?? new NullLogger();
         $container->set(LoggerInterface::class, $logger);
+        $container->set(AsanaClientConfig::class, $config ?? new AsanaClientConfig());
 
         if ($tokenStorage instanceof TokenStorageInterface) {
             $container->set(TokenStorageInterface::class, $tokenStorage);
@@ -140,8 +145,9 @@ class AsanaClient implements AsanaClientInterface
         });
 
         $container->set(HttpClientInterface::class, function ($c) {
-            return new AsanaApiClient(
+            return AsanaApiClient::fromConfig(
                 [$c->get(TokenManager::class), 'getAccessTokenString'],
+                $c->get(AsanaClientConfig::class),
                 $c->get(LoggerInterface::class)
             );
         });
@@ -162,6 +168,7 @@ class AsanaClient implements AsanaClientInterface
      * @param string|TokenStorageInterface|bool|null $tokenStorage
      * @param LoggerInterface|null $logger Optional logger instance for logging.
      * @param string|null $salt Optional salt for token storage encryption.
+     * @param AsanaClientConfig|null $config HTTP client configuration (timeouts, retries, headers, Guzzle options).
      *
      * @return self The configured AsanaClient instance.
      * @throws ContainerExceptionInterface
@@ -172,9 +179,10 @@ class AsanaClient implements AsanaClientInterface
         string $personalAccessToken,
         string|TokenStorageInterface|bool|null $tokenStorage = null,
         ?LoggerInterface $logger = null,
-        ?string $salt = null
+        ?string $salt = null,
+        ?AsanaClientConfig $config = null
     ): self {
-        $client = self::OAuth(null, null, null, $tokenStorage, $logger, $salt);
+        $client = self::OAuth(null, null, null, $tokenStorage, $logger, $salt, $config);
         $tokenManager = $client->getContainer()->get(TokenManager::class);
         $tokenManager->setAccessToken(new AccessToken(['access_token' => $personalAccessToken]));
         return $client;
@@ -195,6 +203,7 @@ class AsanaClient implements AsanaClientInterface
      * @param string|TokenStorageInterface|bool|null $tokenStorage
      * @param LoggerInterface|null $logger Optional logger instance for logging.
      * @param string|null $salt Optional salt for token storage encryption.
+     * @param AsanaClientConfig|null $config HTTP client configuration (timeouts, retries, headers, Guzzle options).
      *
      * @return self The configured AsanaClient instance.
      * @throws ContainerExceptionInterface
@@ -206,9 +215,10 @@ class AsanaClient implements AsanaClientInterface
         array $token,
         string|TokenStorageInterface|bool|null $tokenStorage = null,
         ?LoggerInterface $logger = null,
-        ?string $salt = null
+        ?string $salt = null,
+        ?AsanaClientConfig $config = null
     ): self {
-        $client = self::OAuth($clientId, $clientSecret, '', $tokenStorage, $logger, $salt);
+        $client = self::OAuth($clientId, $clientSecret, '', $tokenStorage, $logger, $salt, $config);
         $tokenManager = $client->getContainer()->get(TokenManager::class);
         $tokenManager->setAccessToken(new AccessToken($token), false);
         return $client;

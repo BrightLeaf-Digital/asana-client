@@ -2,6 +2,7 @@
 
 namespace BrightleafDigital\Tests\Http;
 
+use BrightleafDigital\Config\AsanaClientConfig;
 use BrightleafDigital\Exceptions\ApiException;
 use BrightleafDigital\Api\TimeTrackingEntriesApiService;
 use BrightleafDigital\Exceptions\RateLimitException;
@@ -34,7 +35,12 @@ class AsanaApiClientTest extends TestCase
      */
     protected function setUp(): void
     {
-        $this->apiClient = new AsanaApiClient(fn() => 'test-access-token');
+        // Transient-error retries are covered by their own tests; keep them off here so error-path
+        // tests see the first failure.
+        $this->apiClient = new AsanaApiClient(
+            fn() => 'test-access-token',
+            config: new AsanaClientConfig(retryServerErrors: false)
+        );
     }
 
     /**
@@ -736,7 +742,11 @@ class AsanaApiClientTest extends TestCase
         $mockLogger->expects($this->once())
             ->method('error');
 
-        $apiClient = new AsanaApiClient(fn() => 'test-token', $mockLogger);
+        $apiClient = new AsanaApiClient(
+            fn() => 'test-token',
+            $mockLogger,
+            config: new AsanaClientConfig(retryServerErrors: false)
+        );
 
         $mockHttpClient = $this->injectMockHttpClient($apiClient);
 

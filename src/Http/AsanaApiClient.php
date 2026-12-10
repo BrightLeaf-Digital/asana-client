@@ -2,13 +2,18 @@
 
 namespace BrightleafDigital\Http;
 
+use BrightleafDigital\Config\AsanaClientConfig;
 use BrightleafDigital\Exceptions\ApiException;
 use BrightleafDigital\Exceptions\RateLimitException;
 use GuzzleHttp\Client as GuzzleClient;
+use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Promise\PromiseInterface;
+use GuzzleHttp\RequestOptions;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\StreamInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
@@ -73,24 +78,47 @@ class AsanaApiClient implements HttpClientInterface
     private array $disabledFeatureFlags = [];
 
     /**
+     * The configuration this client was built from.
+     * @var AsanaClientConfig
+     */
+    private AsanaClientConfig $config;
+
+    /**
      * Creates a new Asana API client instance.
+     *
+     * Pass an {@see AsanaClientConfig} as $config to control the base URI, timeouts, retries, headers and raw
+     * Guzzle options. When $config is given, $maxRetries, $initialBackoff and $maxLogBodyLength are ignored in
+     * favour of the config's values; they remain for backward compatibility.
+     *
      * @param callable $tokenProvider Callable that returns the current access token
      * @param LoggerInterface|null $logger PSR-3 compatible logger instance
      * @param int $maxRetries Maximum number of retry attempts for rate-limited requests
      * @param int $initialBackoff Initial backoff time in seconds for exponential backoff
      * @param int $maxLogBodyLength Maximum length for truncated response body in logs
+     * @param AsanaClientConfig|null $config Full client configuration; overrides the three scalar settings above
      */
     public function __construct(
         callable $tokenProvider,
         ?LoggerInterface $logger = null,
         int $maxRetries = self::DEFAULT_MAX_RETRIES,
         int $initialBackoff = self::DEFAULT_INITIAL_BACKOFF,
-        int $maxLogBodyLength = 1000
+        int $maxLogBodyLength = 1000,
+        ?AsanaClientConfig $config = null
     ) {
+        $config ??= new AsanaClientConfig(
+            maxRetries: $maxRetries,
+            initialBackoff: $initialBackoff,
+            maxLogBodyLength: $maxLogBodyLength
+        );
+
+        $this->config = $config;
         $this->tokenProvider = $tokenProvider;
         $this->logger = $logger ?? new NullLogger();
+        $this->maxRetries = $config->getMaxRetries();
+        $this->initialBackoff = $config->getInitialBackoff();
+        $this->maxLogBodyLength = $config->getMaxLogBodyLength();
 
-        $stack = HandlerStack::create();
+        $stack = $this->createHandlerStack($config);
         $stack->push(function (callable $handler) {
             return function (RequestInterface $request, array $options) use ($handler) {
                 $token = ($this->tokenProvider)();
@@ -105,16 +133,100 @@ class AsanaApiClient implements HttpClientInterface
             };
         }, 'asana_auth');
 
-        $this->httpClient = new GuzzleClient([
-            'base_uri' => 'https://app.asana.com/api/1.0/',
-            'handler'  => $stack,
-            'headers'  => [
-                'Accept' => 'application/json',
-            ],
-        ]);
-        $this->maxRetries = $maxRetries;
-        $this->initialBackoff = $initialBackoff;
-        $this->maxLogBodyLength = $maxLogBodyLength;
+        $this->httpClient = new GuzzleClient($this->buildGuzzleOptions($config, $stack));
+    }
+
+    /**
+     * Create a client from a configuration object.
+     *
+     * @param callable $tokenProvider Callable that returns the current access token
+     * @param AsanaClientConfig $config Client configuration
+     * @param LoggerInterface|null $logger PSR-3 compatible logger instance
+     * @return self
+     */
+    public static function fromConfig(
+        callable $tokenProvider,
+        AsanaClientConfig $config,
+        ?LoggerInterface $logger = null
+    ): self {
+        return new self($tokenProvider, $logger, config: $config);
+    }
+
+    /**
+     * The configuration this client was built from.
+     *
+     * Note that setMaxLogBodyLength() changes the live value without changing the returned config.
+     */
+    public function getConfig(): AsanaClientConfig
+    {
+        return $this->config;
+    }
+
+    /**
+     * Build the handler stack: on top of a handler given as the `handler` http option (a HandlerStack is used
+     * as is; any other callable, such as a MockHandler, is wrapped in Guzzle's default stack), or of Guzzle's
+     * default handler otherwise.
+     * @param AsanaClientConfig $config
+     * @return HandlerStack<callable(RequestInterface, array<mixed>): PromiseInterface<ResponseInterface, mixed>>
+     */
+    private function createHandlerStack(AsanaClientConfig $config): HandlerStack
+    {
+        $handler = $config->getHttpOptions()['handler'] ?? null;
+
+        if ($handler instanceof HandlerStack) {
+            return $handler;
+        }
+        if (is_callable($handler)) {
+            return HandlerStack::create($handler);
+        }
+
+        return HandlerStack::create();
+    }
+
+    /**
+     * Translate the config into Guzzle client options.
+     * @param AsanaClientConfig $config
+     * @param HandlerStack<callable(RequestInterface, array<mixed>): PromiseInterface<ResponseInterface, mixed>> $stack
+     * @return array<string, mixed>
+     */
+    private function buildGuzzleOptions(AsanaClientConfig $config, HandlerStack $stack): array
+    {
+        $headers = array_merge(
+            ['User-Agent' => $config->getUserAgent()],
+            $config->getHeaders(),
+            ['Accept' => 'application/json']
+        );
+
+        $options = [
+            RequestOptions::TIMEOUT => $config->getTimeout(),
+            RequestOptions::CONNECT_TIMEOUT => $config->getConnectTimeout(),
+            RequestOptions::HEADERS => $headers,
+        ];
+
+        if ($config->isTcpKeepAliveEnabled() && defined('CURLOPT_TCP_KEEPALIVE')) {
+            // Not every libcurl build defines the idle and interval options, so add them only when present.
+            $options['curl'] = [constant('CURLOPT_TCP_KEEPALIVE') => 1];
+            if (defined('CURLOPT_TCP_KEEPIDLE')) {
+                $options['curl'][constant('CURLOPT_TCP_KEEPIDLE')] = 60;
+            }
+            if (defined('CURLOPT_TCP_KEEPINTVL')) {
+                $options['curl'][constant('CURLOPT_TCP_KEEPINTVL')] = 30;
+            }
+        }
+
+        $httpOptions = $config->getHttpOptions();
+        if (isset($httpOptions['headers']) && is_array($httpOptions['headers'])) {
+            $httpOptions['headers'] = array_merge($headers, $httpOptions['headers']);
+        }
+        if (isset($httpOptions['curl'], $options['curl']) && is_array($httpOptions['curl'])) {
+            $httpOptions['curl'] = $httpOptions['curl'] + $options['curl'];
+        }
+
+        $options = array_merge($options, $httpOptions);
+        $options['base_uri'] = $config->getBaseUri();
+        $options['handler'] = $stack;
+
+        return $options;
     }
 
     /**
@@ -130,7 +242,7 @@ class AsanaApiClient implements HttpClientInterface
     }
 
     /**
-     * Execute a request with retry logic for rate limiting.
+     * Execute a request with retry logic for rate limiting and transient failures.
      * @param string $method The HTTP method to use.
      * @param string $uri The URI to make the request to.
      * @param array $options Additional options for the request.
@@ -147,86 +259,124 @@ class AsanaApiClient implements HttpClientInterface
         int $responseType,
         int $retryCount
     ): array {
+        $this->logRequest($method, $uri, $options, $retryCount);
+
+        try {
+            $response = $this->httpClient->request($method, $uri, $options);
+        } catch (GuzzleException $e) {
+            $delay = $this->getRetryDelay($e, $method, $uri, $retryCount);
+            if ($delay === null) {
+                throw $this->createException($e, $method, $uri, $options, $retryCount);
+            }
+
+            sleep($delay);
+            return $this->executeWithRetry(
+                $method,
+                $uri,
+                $this->rewindBodyStreams($options),
+                $responseType,
+                $retryCount + 1
+            );
+        }
+
+        return $this->buildResult($response, $method, $uri, $options, $responseType);
+    }
+
+    /**
+     * Log an outgoing request at debug level.
+     */
+    private function logRequest(string $method, string $uri, array $options, int $retryCount): void
+    {
         $this->logger->debug('Making API request', [
             'method' => $method,
             'uri' => $uri,
             'retry_count' => $retryCount,
             'options' => $this->sanitizeOptions($options),
         ]);
-
-        try {
-            $response = $this->httpClient->request($method, $uri, $options);
-            $decodedBody = json_decode((string) $response->getBody(), true);
-
-            if (!is_array($decodedBody)) {
-                $this->logger->error('Invalid JSON response from Asana API', [
-                    'method' => $method,
-                    'uri' => $uri,
-                    'status_code' => $response->getStatusCode(),
-                ]);
-                throw new ApiException(
-                    'Invalid JSON response from Asana API.',
-                    $response->getStatusCode(),
-                    ['method' => $method, 'uri' => $uri, 'options' => $this->sanitizeOptions($options)],
-                    []
-                );
-            }
-
-            $this->logger->debug('API request successful', [
-                'method' => $method,
-                'uri' => $uri,
-                'status_code' => $response->getStatusCode(),
-                'response' => $this->truncateResponseBody((string) $response->getBody()),
-            ]);
-
-            return match ($responseType) {
-                self::RESPONSE_FULL => [
-                    'status' => $response->getStatusCode(),
-                    'reason' => $response->getReasonPhrase(),
-                    'headers' => $response->getHeaders(),
-                    'body' => $decodedBody,
-                    'raw_body' => (string)$response->getBody(),
-                    'request' => [
-                        'method' => $method,
-                        'uri' => $uri,
-                        'options' => $this->sanitizeOptions($options),
-                    ],
-                ],
-                self::RESPONSE_NORMAL => $decodedBody,
-                default => $decodedBody['data'] ?? $decodedBody,
-            };
-        } catch (GuzzleException $e) {
-            return $this->handleGuzzleException($e, $method, $uri, $options, $responseType, $retryCount);
-        }
     }
 
     /**
-     * Handle Guzzle exceptions with rate limit retry logic.
-     * @param GuzzleException $e The caught exception.
+     * Decode a successful response and shape it according to the response type.
+     * @param ResponseInterface $response The HTTP response.
      * @param string $method The HTTP method used.
      * @param string $uri The URI of the request.
      * @param array $options The request options.
      * @param int $responseType The response type requested.
-     * @param int $retryCount Current retry attempt number.
-     * @return array The response data if retry succeeds.
-     * @throws ApiException If the request fails for non-rate-limit reasons.
-     * @throws RateLimitException If rate limit is exceeded and all retries are exhausted.
+     * @return array
+     * @throws ApiException If the body is not a JSON object or array.
      */
-    private function handleGuzzleException(
-        GuzzleException $e,
+    private function buildResult(
+        ResponseInterface $response,
         string $method,
         string $uri,
         array $options,
-        int $responseType,
-        int $retryCount
+        int $responseType
     ): array {
+        $rawBody = (string) $response->getBody();
+        $decodedBody = json_decode($rawBody, true);
+
+        if (!is_array($decodedBody)) {
+            $this->logger->error('Invalid JSON response from Asana API', [
+                'method' => $method,
+                'uri' => $uri,
+                'status_code' => $response->getStatusCode(),
+            ]);
+            throw new ApiException(
+                'Invalid JSON response from Asana API.',
+                $response->getStatusCode(),
+                ['method' => $method, 'uri' => $uri, 'options' => $this->sanitizeOptions($options)],
+                []
+            );
+        }
+
+        $this->logger->debug('API request successful', [
+            'method' => $method,
+            'uri' => $uri,
+            'status_code' => $response->getStatusCode(),
+            'response' => $this->truncateResponseBody($rawBody),
+        ]);
+
+        return match ($responseType) {
+            self::RESPONSE_FULL => [
+                'status' => $response->getStatusCode(),
+                'reason' => $response->getReasonPhrase(),
+                'headers' => $response->getHeaders(),
+                'body' => $decodedBody,
+                'raw_body' => $rawBody,
+                'request' => [
+                    'method' => $method,
+                    'uri' => $uri,
+                    'options' => $this->sanitizeOptions($options),
+                ],
+            ],
+            self::RESPONSE_NORMAL => $decodedBody,
+            default => $decodedBody['data'] ?? $decodedBody,
+        };
+    }
+
+    /**
+     * Decide whether a failed request should be retried, and after how long.
+     *
+     * Rate-limited requests (429) are retried whatever the method. Idempotent requests are also retried after a
+     * 500/502/503/504 response or a connection failure, when the config allows it.
+     *
+     * @param GuzzleException $e The caught exception.
+     * @param string $method The HTTP method used.
+     * @param string $uri The URI of the request.
+     * @param int $retryCount Retries already made.
+     * @return int|null Seconds to wait before retrying, or null to give up.
+     */
+    private function getRetryDelay(GuzzleException $e, string $method, string $uri, int $retryCount): ?int
+    {
+        if ($retryCount >= $this->maxRetries) {
+            return null;
+        }
+
         $response = method_exists($e, 'getResponse') ? $e->getResponse() : null;
-        $statusCode = $response ? $response->getStatusCode() : 0;
+        $statusCode = $response instanceof ResponseInterface ? $response->getStatusCode() : 0;
 
-        // Handle rate limiting (HTTP 429)
-        if ($statusCode === 429 && $retryCount < $this->maxRetries) {
-            $retryAfter = $this->getRetryAfterSeconds($response);
-
+        if ($statusCode === 429) {
+            $retryAfter = $this->getRetryAfterSeconds($response, $retryCount);
             $this->logger->warning('Rate limit exceeded, retrying request', [
                 'method' => $method,
                 'uri' => $uri,
@@ -234,17 +384,79 @@ class AsanaApiClient implements HttpClientInterface
                 'max_retries' => $this->maxRetries,
                 'retry_after_seconds' => $retryAfter,
             ]);
-
-            // Sleep for the specified duration
-            sleep($retryAfter);
-
-            // Retry the request
-            return $this->executeWithRetry($method, $uri, $options, $responseType, $retryCount + 1);
+            return $retryAfter;
         }
+
+        $transient = $e instanceof ConnectException
+            || in_array($statusCode, AsanaClientConfig::RETRYABLE_STATUS_CODES, true);
+
+        if ($transient && $this->config->shouldRetryServerErrors() && $this->config->isIdempotent($method)) {
+            $delay = $this->initialBackoff * (2 ** $retryCount);
+            $this->logger->warning('Transient error, retrying request', [
+                'method' => $method,
+                'uri' => $uri,
+                'status_code' => $statusCode,
+                'error' => $e->getMessage(),
+                'retry_count' => $retryCount + 1,
+                'max_retries' => $this->maxRetries,
+                'retry_after_seconds' => $delay,
+            ]);
+            return $delay;
+        }
+
+        return null;
+    }
+
+    /**
+     * Rewind any seekable streams in a multipart or body option so a retried request resends the full payload.
+     * @param array $options The request options.
+     * @return array The same options.
+     */
+    private function rewindBodyStreams(array $options): array
+    {
+        $rewind = static function ($contents): void {
+            if (is_resource($contents) && stream_get_meta_data($contents)['seekable']) {
+                rewind($contents);
+            } elseif ($contents instanceof StreamInterface && $contents->isSeekable()) {
+                $contents->rewind();
+            }
+        };
+
+        foreach ($options['multipart'] ?? [] as $part) {
+            if (is_array($part) && array_key_exists('contents', $part)) {
+                $rewind($part['contents']);
+            }
+        }
+        if (isset($options['body'])) {
+            $rewind($options['body']);
+        }
+
+        return $options;
+    }
+
+    /**
+     * Turn a Guzzle exception that will not be retried into the library's exception, logging it.
+     * @param GuzzleException $e The caught exception.
+     * @param string $method The HTTP method used.
+     * @param string $uri The URI of the request.
+     * @param array $options The request options.
+     * @param int $retryCount Retries already made.
+     * @return ApiException RateLimitException for an exhausted 429, ApiException otherwise.
+     */
+    private function createException(
+        GuzzleException $e,
+        string $method,
+        string $uri,
+        array $options,
+        int $retryCount
+    ): ApiException {
+        $response = method_exists($e, 'getResponse') ? $e->getResponse() : null;
+        $response = $response instanceof ResponseInterface ? $response : null;
+        $statusCode = $response ? $response->getStatusCode() : 0;
 
         // If rate limited and out of retries, throw RateLimitException
         if ($statusCode === 429) {
-            $retryAfter = $this->getRetryAfterSeconds($response);
+            $retryAfter = $this->getRetryAfterSeconds($response, $retryCount);
 
             $this->logger->error('Rate limit exceeded, max retries exhausted', [
                 'method' => $method,
@@ -257,7 +469,7 @@ class AsanaApiClient implements HttpClientInterface
             $decoded = json_decode($body, true);
             $details = is_array($decoded) ? $decoded : [];
 
-            throw new RateLimitException(
+            return new RateLimitException(
                 'Rate limit exceeded. Please retry after ' . $retryAfter . ' seconds.',
                 $retryAfter,
                 $details,
@@ -305,7 +517,7 @@ class AsanaApiClient implements HttpClientInterface
             'response' => $response ? $this->truncateResponseBody((string) $response->getBody()) : null,
         ]);
 
-        throw new ApiException(
+        return new ApiException(
             $message,
             $e->getCode(),
             ['method' => $method, 'uri' => $uri, 'options' => $this->sanitizeOptions($options)],
@@ -318,9 +530,10 @@ class AsanaApiClient implements HttpClientInterface
      * Get the number of seconds to wait before retrying based on the Retry-After header
      * or calculate using exponential backoff.
      * @param ResponseInterface|null $response The HTTP response.
+     * @param int $retryCount Retries already made, used for the exponential fallback.
      * @return int The number of seconds to wait before retrying.
      */
-    private function getRetryAfterSeconds(?ResponseInterface $response): int
+    private function getRetryAfterSeconds(?ResponseInterface $response, int $retryCount = 0): int
     {
         if ($response && $response->hasHeader('Retry-After')) {
             $retryAfter = $response->getHeaderLine('Retry-After');
@@ -339,7 +552,7 @@ class AsanaApiClient implements HttpClientInterface
         }
 
         // Fall back to exponential backoff
-        return $this->initialBackoff * (2 ** $this->maxRetries);
+        return $this->initialBackoff * (2 ** $retryCount);
     }
 
     /**

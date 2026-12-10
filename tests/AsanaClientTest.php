@@ -6,7 +6,9 @@ use BrightleafDigital\AsanaClient;
 use BrightleafDigital\Api\TaskApiService;
 use BrightleafDigital\Auth\AuthHandlerInterface;
 use BrightleafDigital\Auth\TokenManager;
+use BrightleafDigital\Config\AsanaClientConfig;
 use BrightleafDigital\Container\ServiceContainer;
+use BrightleafDigital\Http\AsanaApiClient;
 use BrightleafDigital\Http\HttpClientInterface;
 use BrightleafDigital\Storage\TokenStorageInterface;
 use League\OAuth2\Client\Token\AccessToken;
@@ -123,6 +125,33 @@ class AsanaClientTest extends TestCase
             'A token passed to withAccessToken() comes from the caller and must not be written back to storage'
         );
         @unlink($path);
+    }
+
+    public function testFactoriesUseTheGivenConfig(): void
+    {
+        $config = new AsanaClientConfig(timeout: 45, maxRetries: 6, retryServerErrors: false);
+
+        $clients = [
+            AsanaClient::withPAT('pat', false, config: $config),
+            AsanaClient::withAccessToken('id', 'secret', ['access_token' => 't'], false, config: $config),
+            AsanaClient::OAuth('id', 'secret', 'https://app.test/cb', false, config: $config),
+        ];
+
+        foreach ($clients as $client) {
+            $http = $client->getContainer()->get(HttpClientInterface::class);
+            $this->assertInstanceOf(AsanaApiClient::class, $http);
+            $this->assertSame($config, $http->getConfig());
+            $this->assertSame($config, $client->getContainer()->get(AsanaClientConfig::class));
+        }
+    }
+
+    public function testFactoriesDefaultToTheDefaultConfig(): void
+    {
+        $client = AsanaClient::withPAT('pat', false);
+
+        $http = $client->getContainer()->get(HttpClientInterface::class);
+        $this->assertInstanceOf(AsanaApiClient::class, $http);
+        $this->assertEquals(new AsanaClientConfig(), $http->getConfig());
     }
 
     public function testIsHandshake(): void

@@ -32,6 +32,7 @@ As we approach v1.0, several foundational changes have been made:
 - **Static Factories**: `withPersonalAccessToken` has been renamed to `withPAT`.
 - **Token Persistence**: `withAccessToken` no longer writes the token you pass it back to storage. Callers normally pass a token they just loaded from that same storage, so the write was redundant on every request and could overwrite a fresher token refreshed by a concurrent request. Tokens the library obtains itself (`handleCallback()`, a refresh) are still saved, and so are tokens passed to `setAccessToken()` - use that if you want a token persisted immediately.
 - **Webhook Handshake**: `WebhooksApiService::handleHandshake` (and `AsanaClient::handleHandshake`) signature changed to remove redundant arguments.
+- **HTTP Defaults**: `AsanaApiClient` now retries idempotent requests (GET, HEAD, OPTIONS, PUT, DELETE) after a 500, 502, 503 or 504 response or a connection failure, up to `maxRetries` times with exponential backoff; POST requests are never retried this way. It also sends a `User-Agent` header and gives up connecting after 10 seconds. Pass an `AsanaClientConfig` with `retryServerErrors: false` or `connectTimeout: 0` to restore the old behaviour. Without a `Retry-After` header, the wait before retrying a 429 now grows with each attempt (1, 2, 4... seconds) instead of always being `initialBackoff * 2^maxRetries`.
 
 ## OAuth Scopes
 
@@ -109,6 +110,7 @@ See the [rich text documentation](https://developers.asana.com/docs/rich-text) f
 - **SCIM Directory Lists** - List users and groups with optional pagination using a service account token
 - **Project Templates** - Create projects from templates
 - **Batch API** - Execute multiple API requests in a single call
+- **Configurable HTTP client** - Timeouts, retries, headers and raw Guzzle options through `AsanaClientConfig`
 - **Status Updates** - Post and retrieve project status updates
 - **User Task Lists** - Access "My Tasks" and personal task lists
 - **Tables and Records** - Manage structured tables, their records, and comments on records
@@ -444,6 +446,50 @@ $client->projects()->getProjects('12345', null, ['custom_type' => '']);
 
 See the [Asana announcement](https://forum.asana.com/t/upcoming-enhanced-custom-type-support-for-projects-and-portfolios-plus-new-custom-type-filtering/1153530)
 for the full deprecation timeline.
+
+### Client Configuration
+
+Timeouts, retries, headers and raw Guzzle options live in an immutable `AsanaClientConfig`, accepted by
+every factory:
+
+```php
+use BrightleafDigital\Config\AsanaClientConfig;
+
+$config = new AsanaClientConfig(
+    timeout: 60,              // seconds for the whole request; 0 (the default) means no limit
+    connectTimeout: 5,        // seconds to connect (default 10)
+    maxRetries: 5,            // retries after a 429, and after transient failures (default 3)
+    initialBackoff: 1,        // seconds before the first retry without Retry-After; doubles each time
+    retryServerErrors: true,  // retry idempotent requests on 500/502/503/504 and connection errors
+    userAgent: 'my-app/1.0',
+    headers: ['X-Request-Source' => 'nightly-sync'],
+    httpOptions: ['proxy' => 'http://proxy.internal:3128'], // any Guzzle request option
+);
+
+$client = AsanaClient::withPAT($pat, config: $config);
+
+// Or from an array, e.g. loaded from your own config files
+$config = AsanaClientConfig::fromArray(['timeout' => 60, 'max_retries' => 5]);
+
+// Or by modifying a copy
+$config = (new AsanaClientConfig())->withTimeout(60)->withMaxRetries(5);
+```
+
+Requests with a 429 response are always retried (up to `maxRetries`), honouring `Retry-After`. Transient failures
+(a 500, 502, 503 or 504 response, or a dropped connection) are retried only for idempotent methods (GET, HEAD,
+OPTIONS, PUT, DELETE), so a POST is never sent twice. Set `retryServerErrors: false` to turn that off. Connections
+use TCP keep-alive when the cURL extension is available.
+
+A `handler` in `httpOptions` becomes the base of the client's handler stack, which makes the whole client testable
+with Guzzle's `MockHandler`:
+
+```php
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\Psr7\Response;
+
+$mock = new MockHandler([new Response(200, [], '{"data":{"gid":"1","name":"Test"}}')]);
+$client = AsanaClient::withPAT('test', false, config: new AsanaClientConfig(httpOptions: ['handler' => $mock]));
+```
 
 ### Examples
 More examples are available in the `examples` folder, including:
