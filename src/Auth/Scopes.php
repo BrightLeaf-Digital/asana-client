@@ -75,6 +75,21 @@ class Scopes
      */
     public const JOBS_READ = 'jobs:read';
 
+    // 🔹 Meetings
+    /**
+     * Read access to meeting transcripts.
+     *
+     * Asana's OpenAPI spec declares this scope, but no published operation requires it yet.
+     */
+    public const MEETING_TRANSCRIPTS_READ = 'meeting_transcripts:read';
+
+    /**
+     * Read access to meeting recaps.
+     *
+     * Asana's OpenAPI spec declares this scope, but no published operation requires it yet.
+     */
+    public const MEETINGS_READ = 'meetings:read';
+
     // 🔹 Notifications
     /**
      * GET /users/{user_gid}/notifications
